@@ -1,0 +1,223 @@
+@import "tailwindcss";
+@source "../../node_modules/@mf/core/src/admin";
+@source "../../node_modules/@mf/core/src/legal";
+
+@layer base {
+  :root,
+  html[data-theme="light"] {
+    --bg: #FFFFFF;
+    --surface: #FFFFFF;
+    --surface-alt: #F5F5F5;
+    --ink: #111111;
+    --charcoal: #39393B;
+    --muted: #707072;
+    --stone: #9E9EA0;
+    --border: #CACACB;
+    --border-soft: #E5E5E5;
+    --accent: #111111;
+    --accent-ink: #FFFFFF;
+    --volt: #C8FF00;
+    --volt-ink: #111111;
+    --crimson: #D30005;
+    --success: #007D48;
+    --blueprint-bg: #111111;
+    --blueprint-grid: rgba(255, 255, 255, 0.08);
+    --radius: 0px;
+    --radius-pill: 9999px;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    --font-display: 'Bebas Neue', 'Impact', 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Backwards-compatible aliases */
+    --bg-ivory: var(--bg);
+    --bg-paper: var(--surface);
+    --ink-primary: var(--ink);
+    --ink-muted: var(--muted);
+    --accent-sage: var(--accent);
+    --accent-gold: var(--accent);
+    --border-warm: var(--border);
+  }
+
+  html[data-theme="dark"] {
+    --bg: #0D0D0E;
+    --surface: #141416;
+    --surface-alt: #1C1C1F;
+    --ink: #FFFFFF;
+    --charcoal: #E5E5E7;
+    --muted: #A1A1A6;
+    --stone: #8E8E93;
+    --border: #2C2C30;
+    --border-soft: #222226;
+    --accent: #C8FF00;
+    --accent-ink: #111111;
+    --volt: #C8FF00;
+    --volt-ink: #111111;
+    --crimson: #FF453A;
+    --success: #1EAA52;
+    --blueprint-bg: #080809;
+    --blueprint-grid: rgba(255, 255, 255, 0.07);
+  }
+
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+    line-height: 0.92;
+    text-transform: uppercase;
+  }
+
+  .font-mono-tech {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Nike Flat Editorial Cards (zero drop-shadow, 0px radius, hairline borders) */
+.ui-card,
+.paper-card {
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 0px;
+}
+
+.studio-stage {
+  background: var(--surface-alt);
+  border-radius: 0px;
+}
+
+/* Nike Pill CTAs (rounded-full, 44-48px touch target, crisp inversion) */
+.ui-btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 9999px;
+  font-weight: 600;
+  transition: opacity 150ms ease, transform 150ms var(--ease-spring);
+}
+
+.ui-btn-primary:hover {
+  opacity: 0.86;
+}
+
+.ui-btn-primary:active {
+  transform: scale(0.96);
+}
+
+.ui-btn-secondary {
+  background: var(--surface-alt);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  font-weight: 600;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms var(--ease-spring);
+}
+
+.ui-btn-secondary:hover {
+  border-color: var(--ink);
+}
+
+.ui-btn-secondary:active {
+  transform: scale(0.96);
+}
+
+/* Nike Filter Chips */
+.filter-chip {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  font-weight: 600;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.filter-chip:hover {
+  border-color: var(--ink);
+}
+
+.filter-chip[aria-pressed="true"],
+.filter-chip.is-active {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+/* Custom Range Slider */
+input[type="range"].bfc-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].bfc-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--ink);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--ink);
+  cursor: pointer;
+}
+
+input[type="range"].bfc-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--ink);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--ink);
+  cursor: pointer;
+}
+
+/* Blueprint grid background */
+.blueprint-stage {
+  background-color: var(--blueprint-bg);
+  background-image:
+    linear-gradient(to right, var(--blueprint-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--blueprint-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Nike Hairline Disclosure Rows */
+.disclosure-row {
+  border-bottom: 1px solid var(--border);
+}
+
+.disclosure-row summary::-webkit-details-marker {
+  display: none;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+@media print {
+  header,
+  footer,
+  nav,
+  aside,
+  .no-print,
+  .mobile-sticky-fit {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #111111 !important;
+  }
+  .blueprint-stage {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

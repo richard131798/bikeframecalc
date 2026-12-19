@@ -1,0 +1,197 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateShowcase from '../../components/AffiliateShowcase.astro';
+import { SITE } from '../../config/site';
+import { FIT_GUIDE_PAGES, type FitGuidePage } from '../../data/guides-data';
+
+export function getStaticPaths() {
+  return FIT_GUIDE_PAGES.map((page) => ({
+    params: { slug: page.slug },
+    props: { page },
+  }));
+}
+
+const { page } = Astro.props as { page: FitGuidePage };
+const siblingGuides = FIT_GUIDE_PAGES.filter((g) => g.slug !== page.slug);
+
+const howToLd = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: page.h1,
+  description: page.metaDescription,
+  step: page.howToSteps.map((s, idx) => ({
+    '@type': 'HowToStep',
+    position: idx + 1,
+    name: s.name,
+    text: s.text,
+  })),
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: page.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE.url}/guides/` },
+    { '@type': 'ListItem', position: 3, name: page.title, item: `${SITE.url}/guides/${page.slug}/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={page.title}
+  description={page.metaDescription}
+  pageType="guide_detail"
+  jsonLd={[howToLd, faqLd, breadcrumbLd]}
+>
+  <article class="mx-auto max-w-[1440px] px-4 sm:px-8 py-8 sm:py-12 space-y-10">
+    <nav aria-label="Breadcrumb" class="font-mono-tech text-xs flex items-center gap-2" style="color:var(--muted)">
+      <a href="/" class="hover:underline">Home</a>
+      <span>/</span>
+      <a href="/guides/" class="hover:underline">Guides</a>
+      <span>/</span>
+      <span style="color:var(--ink)">{page.title}</span>
+    </nav>
+
+    <header class="grid grid-cols-1 lg:grid-cols-12 gap-8 border-b pb-8" style="border-color:var(--border)">
+      <div class="lg:col-span-7 space-y-4">
+        <div class="flex items-center gap-3">
+          <span class="inline-block px-2.5 py-0.5 font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="background:var(--volt);color:var(--volt-ink)">
+            {page.kicker}
+          </span>
+          <span class="font-mono-tech text-xs" style="color:var(--muted)">{page.readTime}</span>
+        </div>
+        <h1 class="font-display text-5xl sm:text-6xl leading-[0.9]" style="color:var(--ink)">{page.h1}</h1>
+        <div class="flex flex-wrap gap-2.5 pt-2">
+          <a href={page.calcDeepLink} class="ui-btn-primary inline-flex items-center justify-center h-12 px-6 text-xs sm:text-sm">
+            {page.calcDeepLinkLabel}
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 p-6 border-l-4 studio-stage flex flex-col justify-between gap-4" style="border-left-color:var(--ink)">
+        <div class="space-y-2">
+          <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="color:var(--ink)">ANSWER-FIRST SUMMARY</span>
+          <p class="text-sm font-medium leading-relaxed" style="color:var(--ink)">{page.quickAnswer}</p>
+        </div>
+        <div class="font-mono-tech text-[11px]" style="color:var(--muted)">
+          Verified against <a href="https://www.sheldonbrown.com/frame-sizing.html" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Sheldon Brown</a> &amp; <a href="https://www.parktool.com/" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Park Tool</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Editorial Content + Worked Example Sidebar -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-7 space-y-8">
+        {page.sections.map((sec) => (
+          <section class="space-y-3">
+            <h2 class="font-display text-3xl" style="color:var(--ink)">{sec.heading}</h2>
+            {sec.body.map((p) => (
+              <p class="text-sm sm:text-base leading-relaxed" style="color:var(--charcoal)">{p}</p>
+            ))}
+            {sec.bullets && (
+              <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed" style="color:var(--charcoal)">
+                {sec.bullets.map((b) => <li>{b}</li>)}
+              </ul>
+            )}
+          </section>
+        ))}
+
+        <!-- Quick Reference Conversion Table -->
+        <section class="space-y-3">
+          <h2 class="font-display text-3xl" style="color:var(--ink)">QUICK REFERENCE FIT TABLE (INSEAM TO FRAME &amp; SADDLE)</h2>
+          <div class="overflow-x-auto border" style="border-color:var(--border)">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead>
+                <tr style="background:var(--ink);color:var(--bg)">
+                  <th class="p-3 font-semibold">Barefoot Inseam</th>
+                  <th class="p-3 font-semibold">Road (0.665×)</th>
+                  <th class="p-3 font-semibold">LeMond (0.883×)</th>
+                  <th class="p-3 font-semibold">Crank Length</th>
+                  <th class="p-3 font-semibold">Workbench</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y" style="border-color:var(--border-soft)">
+                <tr><td class="p-3 font-mono-tech">74 cm (29.1")</td><td class="p-3 font-mono-tech font-bold">49 – 50 cm</td><td class="p-3 font-mono-tech">65.3 cm</td><td class="p-3 font-mono-tech">165 mm</td><td class="p-3"><a href="/calculator/?type=road&height=163&inseam=74" class="underline font-bold">Load →</a></td></tr>
+                <tr><td class="p-3 font-mono-tech">78 cm (30.7")</td><td class="p-3 font-mono-tech font-bold">52 cm</td><td class="p-3 font-mono-tech">68.9 cm</td><td class="p-3 font-mono-tech">170 mm</td><td class="p-3"><a href="/calculator/?type=road&height=171&inseam=78" class="underline font-bold">Load →</a></td></tr>
+                <tr><td class="p-3 font-mono-tech">82 cm (32.3")</td><td class="p-3 font-mono-tech font-bold">54 – 56 cm</td><td class="p-3 font-mono-tech">72.4 cm</td><td class="p-3 font-mono-tech">172.5 mm</td><td class="p-3"><a href="/calculator/?type=road&height=178&inseam=82" class="underline font-bold">Load →</a></td></tr>
+                <tr><td class="p-3 font-mono-tech">86 cm (33.9")</td><td class="p-3 font-mono-tech font-bold">56 – 58 cm</td><td class="p-3 font-mono-tech">75.9 cm</td><td class="p-3 font-mono-tech">172.5 mm</td><td class="p-3"><a href="/calculator/?type=road&height=183&inseam=86" class="underline font-bold">Load →</a></td></tr>
+                <tr><td class="p-3 font-mono-tech">90 cm (35.4")</td><td class="p-3 font-mono-tech font-bold">58 – 60 cm</td><td class="p-3 font-mono-tech">79.5 cm</td><td class="p-3 font-mono-tech">175 mm</td><td class="p-3"><a href="/calculator/?type=road&height=190&inseam=90" class="underline font-bold">Load →</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Step-by-Step HowTo -->
+        <section class="space-y-4 pt-4 border-t" style="border-color:var(--border-soft)">
+          <h2 class="font-display text-3xl" style="color:var(--ink)">STEP-BY-STEP PROTOCOL</h2>
+          <ol class="space-y-3">
+            {page.howToSteps.map((step, idx) => (
+              <li class="p-4 border flex gap-4" style="border-color:var(--border-soft)">
+                <span class="font-display text-2xl shrink-0" style="color:var(--ink)">0{idx + 1}</span>
+                <div class="space-y-1">
+                  <h3 class="text-sm font-bold" style="color:var(--ink)">{step.name}</h3>
+                  <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--charcoal)">{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+
+      <aside class="lg:col-span-5 space-y-5">
+        <!-- Worked Numerical Example -->
+        <div class="p-6 border space-y-3" style="background:var(--ink);color:var(--bg);border-color:var(--ink)">
+          <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="color:var(--volt)">WORKED EXAMPLE</span>
+          <h3 class="font-display text-3xl" style="color:#FFFFFF">{page.workedExample.title}</h3>
+          <pre class="text-xs font-mono-tech leading-relaxed text-neutral-200 whitespace-pre-wrap">{page.workedExample.lines.join('\n')}</pre>
+        </div>
+
+        <!-- Who Should Skip / Pro Bike Fit -->
+        <div class="p-6 border-l-4 studio-stage space-y-3" style="border-left-color:var(--crimson)">
+          <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="color:var(--crimson)">WHO SHOULD SKIP / PRO BIKE FIT</span>
+          <h3 class="font-display text-3xl" style="color:var(--ink)">WHEN TO GET A PRO BIKE FIT</h3>
+          <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--charcoal)">{page.whoShouldSkip}</p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- FAQs -->
+    <section class="border-t pt-8 space-y-4" style="border-color:var(--border-soft)">
+      <h2 class="font-display text-3xl" style="color:var(--ink)">GUIDE FAQ</h2>
+      <div class="border-t" style="border-color:var(--border)">
+        {page.faqs.map((f) => (
+          <details class="disclosure-row py-4 group">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none text-sm sm:text-base font-semibold" style="color:var(--ink)">
+              <span>{f.q}</span>
+              <span class="font-mono-tech text-lg transition group-open:rotate-45">+</span>
+            </summary>
+            <p class="mt-2.5 text-sm leading-relaxed max-w-3xl" style="color:var(--muted)">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <!-- More Guides -->
+    <section class="border-t pt-8 space-y-3" style="border-color:var(--border-soft)">
+      <h2 class="font-display text-2xl" style="color:var(--ink)">MORE SIZING GUIDES</h2>
+      <div class="flex flex-wrap gap-2">
+        {siblingGuides.map((g) => (
+          <a href={`/guides/${g.slug}/`} class="filter-chip px-4 py-2 text-xs">{g.title} →</a>
+        ))}
+      </div>
+    </section>
+
+    <AffiliateShowcase sourceTag={`guide_${page.slug}`} />
+  </article>
+</BaseLayout>

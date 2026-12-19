@@ -1,0 +1,1166 @@
+---
+import { SITE } from '../config/site';
+import {
+  BRAND_CHARTS,
+  DISCIPLINES,
+  POSTURES,
+  calculateBikeFit,
+  type BrandId,
+  type DisciplineId,
+  type PostureId,
+} from '../data/bike-geometry';
+
+interface Props {
+  initialDiscipline?: DisciplineId;
+  initialHeightCm?: number;
+  initialInseamCm?: number;
+  initialPosture?: PostureId;
+  initialBrand?: BrandId;
+  compactHeader?: boolean;
+}
+
+const {
+  initialDiscipline = 'road',
+  initialHeightCm = 178,
+  initialInseamCm = 82,
+  initialPosture = 'balanced',
+  initialBrand = 'trek',
+  compactHeader = false,
+} = Astro.props;
+
+const initialFit = calculateBikeFit({
+  discipline: initialDiscipline,
+  heightCm: initialHeightCm,
+  inseamCm: initialInseamCm,
+  posture: initialPosture,
+  brand: initialBrand,
+});
+
+const disciplineList = Object.values(DISCIPLINES);
+const postureList = Object.values(POSTURES);
+const brandList = Object.values(BRAND_CHARTS);
+const affiliatesPayload = SITE.defaultAffiliates.map((a) => ({
+  slug: a.slug,
+  name: a.name,
+  desc: a.desc,
+  badge: a.badge,
+  bestFor: a.bestFor,
+  priceHint: a.priceHint,
+  ctaLabel: a.ctaLabel,
+}));
+---
+
+<section
+  id="workbench"
+  data-track-sec="workbench"
+  class="mx-auto max-w-[1440px] px-4 sm:px-8 py-6 sm:py-10"
+  data-init-discipline={initialDiscipline}
+  data-init-height={initialHeightCm}
+  data-init-inseam={initialInseamCm}
+  data-init-posture={initialPosture}
+  data-init-brand={initialBrand}
+>
+  {!compactHeader && (
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b" style="border-color:var(--border)">
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2">
+          <span class="px-2.5 py-0.5 font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="background:var(--volt);color:var(--volt-ink)">
+            LIVE GEOMETRY LAB
+          </span>
+          <span class="font-mono-tech text-[11px] uppercase tracking-wider" style="color:var(--muted)">
+            SVG BLUEPRINT · LEMOND 0.883× · 5 BRANDS
+          </span>
+        </div>
+        <h2 class="font-display text-4xl sm:text-5xl tracking-tight" style="color:var(--ink)">
+          DIAL IN YOUR EXACT FRAME GEOMETRY
+        </h2>
+      </div>
+      <div class="flex items-center gap-2 no-print" role="group" aria-label="Measurement units">
+        <button type="button" id="bfc-unit-metric" class="filter-chip is-active h-10 px-4 text-xs cursor-pointer" aria-pressed="true">
+          Metric (cm / mm)
+        </button>
+        <button type="button" id="bfc-unit-imperial" class="filter-chip h-10 px-4 text-xs cursor-pointer" aria-pressed="false">
+          Imperial (ft / in)
+        </button>
+      </div>
+    </div>
+  )}
+
+  {compactHeader && (
+    <div class="flex items-center justify-between gap-3 pb-4 border-b no-print" style="border-color:var(--border)">
+      <span class="font-mono-tech text-xs font-bold uppercase tracking-wider" style="color:var(--ink)">
+        Interactive Frame Workbench
+      </span>
+      <div class="flex items-center gap-2" role="group" aria-label="Measurement units">
+        <button type="button" id="bfc-unit-metric" class="filter-chip is-active h-9 px-3.5 text-xs cursor-pointer" aria-pressed="true">
+          Metric (cm)
+        </button>
+        <button type="button" id="bfc-unit-imperial" class="filter-chip h-9 px-3.5 text-xs cursor-pointer" aria-pressed="false">
+          Imperial (ft/in)
+        </button>
+      </div>
+    </div>
+  )}
+
+  <!-- Asymmetric Nike Studio Grid: 5-col Controls / 7-col Live Blueprint & Output -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 pt-6">
+    <!-- LEFT: Control Console -->
+    <div class="lg:col-span-5 space-y-6">
+      <!-- 1. Bike Discipline -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold uppercase tracking-wider" style="color:var(--ink)">1. Bike Discipline</label>
+          <span id="bfc-wheel-label" class="font-mono-tech text-[11px]" style="color:var(--muted)">{DISCIPLINES[initialDiscipline].wheelLabel}</span>
+        </div>
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Bike Discipline">
+          {disciplineList.map((d) => (
+            <button
+              type="button"
+              data-discipline-btn={d.id}
+              aria-pressed={d.id === initialDiscipline ? 'true' : 'false'}
+              class={`filter-chip h-10 px-4 text-xs cursor-pointer ${d.id === initialDiscipline ? 'is-active' : ''}`}
+            >
+              {d.shortLabel}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- 2. Rider Height -->
+      <div class="p-4 sm:p-5 space-y-3 studio-stage border" style="border-color:var(--border-soft)">
+        <div class="flex items-center justify-between gap-2">
+          <label for="bfc-height-slider" class="text-xs font-bold uppercase tracking-wider" style="color:var(--ink)">
+            2. Rider Height
+          </label>
+          <div id="bfc-height-metric-wrap" class="flex items-center gap-1.5">
+            <input
+              type="number"
+              id="bfc-height-cm"
+              name="rider_height_cm"
+              min="145"
+              max="208"
+              step="1"
+              value={initialHeightCm}
+              class="w-20 h-9 px-2.5 text-right font-mono-tech text-sm font-bold border"
+              style="background:var(--surface);border-color:var(--border);color:var(--ink)"
+            />
+            <span class="font-mono-tech text-xs font-semibold" style="color:var(--muted)">cm</span>
+          </div>
+          <div id="bfc-height-imperial-wrap" class="hidden items-center gap-1.5">
+            <input
+              type="number"
+              id="bfc-height-ft"
+              name="rider_height_ft"
+              min="4"
+              max="6"
+              step="1"
+              value="5"
+              class="w-14 h-9 px-2 text-right font-mono-tech text-sm font-bold border"
+              style="background:var(--surface);border-color:var(--border);color:var(--ink)"
+            />
+            <span class="font-mono-tech text-xs" style="color:var(--muted)">ft</span>
+            <input
+              type="number"
+              id="bfc-height-in"
+              name="rider_height_in"
+              min="0"
+              max="11"
+              step="1"
+              value="10"
+              class="w-14 h-9 px-2 text-right font-mono-tech text-sm font-bold border"
+              style="background:var(--surface);border-color:var(--border);color:var(--ink)"
+            />
+            <span class="font-mono-tech text-xs" style="color:var(--muted)">in</span>
+          </div>
+        </div>
+        <input
+          type="range"
+          id="bfc-height-slider"
+          name="rider_height_range"
+          min="145"
+          max="208"
+          step="1"
+          value={initialHeightCm}
+          aria-label="Rider height in centimeters"
+          class="bfc-slider"
+        />
+        <div class="flex justify-between font-mono-tech text-[10px]" style="color:var(--muted)">
+          <span>145 cm (4'9")</span>
+          <span id="bfc-height-dual-readout">5'10" · 178 cm</span>
+          <span>208 cm (6'10")</span>
+        </div>
+      </div>
+
+      <!-- 3. Barefoot Inseam -->
+      <div class="p-4 sm:p-5 space-y-3 studio-stage border" style="border-color:var(--border-soft)">
+        <div class="flex items-center justify-between gap-2">
+          <div class="space-y-0.5">
+            <label for="bfc-inseam-slider" class="text-xs font-bold uppercase tracking-wider block" style="color:var(--ink)">
+              3. Barefoot Inseam
+            </label>
+            <button
+              type="button"
+              id="bfc-estimate-inseam"
+              class="text-[11px] font-medium underline cursor-pointer"
+              style="color:var(--muted)"
+            >
+              Estimate from height (45.5%)
+            </button>
+          </div>
+          <div id="bfc-inseam-metric-wrap" class="flex items-center gap-1.5">
+            <input
+              type="number"
+              id="bfc-inseam-cm"
+              name="rider_inseam_cm"
+              min="65"
+              max="102"
+              step="0.5"
+              value={initialInseamCm}
+              class="w-20 h-9 px-2.5 text-right font-mono-tech text-sm font-bold border"
+              style="background:var(--surface);border-color:var(--border);color:var(--ink)"
+            />
+            <span class="font-mono-tech text-xs font-semibold" style="color:var(--muted)">cm</span>
+          </div>
+          <div id="bfc-inseam-imperial-wrap" class="hidden items-center gap-1.5">
+            <input
+              type="number"
+              id="bfc-inseam-in"
+              name="rider_inseam_in"
+              min="25.5"
+              max="40.0"
+              step="0.2"
+              value="32.3"
+              class="w-20 h-9 px-2.5 text-right font-mono-tech text-sm font-bold border"
+              style="background:var(--surface);border-color:var(--border);color:var(--ink)"
+            />
+            <span class="font-mono-tech text-xs font-semibold" style="color:var(--muted)">in</span>
+          </div>
+        </div>
+        <input
+          type="range"
+          id="bfc-inseam-slider"
+          name="rider_inseam_range"
+          min="65"
+          max="102"
+          step="0.5"
+          value={initialInseamCm}
+          aria-label="Rider barefoot inseam in centimeters"
+          class="bfc-slider"
+        />
+        <div class="flex justify-between font-mono-tech text-[10px]" style="color:var(--muted)">
+          <span>65 cm (25.6")</span>
+          <span id="bfc-inseam-dual-readout">32.3" · 82.0 cm</span>
+          <span>102 cm (40.2")</span>
+        </div>
+      </div>
+
+      <!-- 4. Riding Posture -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold uppercase tracking-wider" style="color:var(--ink)">4. Riding Posture</label>
+          <span id="bfc-posture-sr" class="font-mono-tech text-[11px]" style="color:var(--muted)">S/R {initialFit.stackToReachRatio}</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2" role="group" aria-label="Riding Posture">
+          {postureList.map((p) => (
+            <button
+              type="button"
+              data-posture-btn={p.id}
+              aria-pressed={p.id === initialPosture ? 'true' : 'false'}
+              class={`filter-chip h-11 px-2.5 text-xs cursor-pointer text-center ${p.id === initialPosture ? 'is-active' : ''}`}
+            >
+              {p.shortLabel}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- 5. Brand Fit Matcher -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold uppercase tracking-wider" style="color:var(--ink)">5. Brand Size Matcher</label>
+          <a id="bfc-brand-chart-link" href={`/brands/${BRAND_CHARTS[initialBrand].slug}/`} class="text-[11px] font-semibold underline" style="color:var(--ink)">
+            Full {BRAND_CHARTS[initialBrand].name} Chart →
+          </a>
+        </div>
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Brand Fit Matcher">
+          {brandList.map((b) => (
+            <button
+              type="button"
+              data-brand-btn={b.id}
+              aria-pressed={b.id === initialBrand ? 'true' : 'false'}
+              class={`filter-chip h-10 px-4 text-xs cursor-pointer ${b.id === initialBrand ? 'is-active' : ''}`}
+            >
+              {b.name}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Dynamic Technical SVG Blueprint & Live Readout -->
+    <div class="lg:col-span-7 space-y-5">
+      <!-- Live Dynamic SVG Geometry Canvas -->
+      <div class="blueprint-stage relative border p-4 sm:p-6 overflow-hidden" style="border-color:var(--border)">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="inline-block h-2.5 w-2.5 rounded-full" style="background:#C8FF00"></span>
+            <span id="bfc-svg-title" class="font-mono-tech text-xs font-bold uppercase tracking-wider text-white">
+              ROAD GEOMETRY BLUEPRINT · 700C × 28MM
+            </span>
+          </div>
+          <span id="bfc-svg-angles" class="font-mono-tech text-[11px] text-neutral-400">
+            STA 73.5° · HTA 73.0° · DROP 65mm
+          </span>
+        </div>
+
+        <svg
+          id="bfc-geometry-svg"
+          viewBox="0 0 720 410"
+          class="w-full h-auto block select-none"
+          role="img"
+          aria-label="Dynamic bicycle frame geometry blueprint showing real-time stack, reach, saddle height, and standover dimensions"
+        >
+          <defs>
+            <marker id="arrow-volt" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#C8FF00" />
+            </marker>
+            <marker id="arrow-crimson" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#FF453A" />
+            </marker>
+            <marker id="arrow-white" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#FFFFFF" />
+            </marker>
+          </defs>
+
+          <!-- Ground Line -->
+          <line x1="30" y1="376" x2="690" y2="376" stroke="#39393B" stroke-width="1.5" />
+
+          <!-- Rear & Front Wheels (mutated dynamically by wheel radius / discipline) -->
+          <g id="svg-wheels">
+            <circle id="svg-rear-tire" cx="176" cy="274" r="102" fill="none" stroke="#FFFFFF" stroke-width="8" opacity="0.9" />
+            <circle id="svg-rear-rim" cx="176" cy="274" r="90" fill="none" stroke="#52525B" stroke-width="1.5" stroke-dasharray="6 5" />
+            <circle id="svg-front-tire" cx="534" cy="274" r="102" fill="none" stroke="#FFFFFF" stroke-width="8" opacity="0.9" />
+            <circle id="svg-front-rim" cx="534" cy="274" r="90" fill="none" stroke="#52525B" stroke-width="1.5" stroke-dasharray="6 5" />
+          </g>
+
+          <!-- Dimension Guides (Stack, Reach, Saddle Height, Standover) -->
+          <g id="svg-dimensions">
+            <!-- Stack (vertical from BB to HT top) -->
+            <line id="svg-dim-stack-line" x1="304" y1="295" x2="304" y2="122" stroke="#FF453A" stroke-width="1.6" stroke-dasharray="5 4" marker-start="url(#arrow-crimson)" marker-end="url(#arrow-crimson)" />
+            <rect id="svg-dim-stack-bg" x="218" y="196" width="80" height="20" fill="#111111" opacity="0.88" />
+            <text id="svg-dim-stack-text" x="294" y="210" fill="#FF6961" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="end">STACK 564mm</text>
+
+            <!-- Reach (horizontal from BB X to HT top X) -->
+            <line id="svg-dim-reach-line" x1="304" y1="122" x2="438" y2="122" stroke="#C8FF00" stroke-width="1.6" stroke-dasharray="5 4" marker-start="url(#arrow-volt)" marker-end="url(#arrow-volt)" />
+            <rect id="svg-dim-reach-bg" x="328" y="96" width="88" height="20" fill="#111111" opacity="0.88" />
+            <text id="svg-dim-reach-text" x="372" y="110" fill="#C8FF00" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">REACH 392mm</text>
+
+            <!-- LeMond Saddle Height Line -->
+            <line id="svg-dim-saddle-line" x1="274" y1="295" x2="210" y2="82" stroke="#FFFFFF" stroke-width="1.3" stroke-dasharray="3 4" opacity="0.7" />
+            <text id="svg-dim-saddle-text" x="122" y="74" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">SADDLE 72.4cm</text>
+
+            <!-- Standover Clearance Line -->
+            <line id="svg-dim-standover-line" x1="365" y1="376" x2="365" y2="148" stroke="#9E9EA0" stroke-width="1.2" stroke-dasharray="3 4" />
+            <text id="svg-dim-standover-text" x="372" y="362" fill="#CACACB" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">STANDOVER 78.2cm</text>
+          </g>
+
+          <!-- Bicycle Frame Tubes (Dynamically recomputed coordinates) -->
+          <g id="svg-frame" stroke-linecap="round" stroke-linejoin="round">
+            <line id="svg-chainstay" x1="176" y1="274" x2="304" y2="295" stroke="#C8FF00" stroke-width="6.5" />
+            <line id="svg-seatstay" x1="176" y1="274" x2="254" y2="146" stroke="#C8FF00" stroke-width="5.5" />
+            <line id="svg-seat-tube" x1="304" y1="295" x2="254" y2="146" stroke="#C8FF00" stroke-width="8" />
+            <line id="svg-down-tube" x1="304" y1="295" x2="452" y2="162" stroke="#C8FF00" stroke-width="9" />
+            <line id="svg-top-tube" x1="254" y1="146" x2="438" y2="122" stroke="#C8FF00" stroke-width="7.5" />
+            <line id="svg-head-tube" x1="438" y1="122" x2="454" y2="170" stroke="#FFFFFF" stroke-width="9" />
+            <line id="svg-fork" x1="454" y1="170" x2="534" y2="274" stroke="#FFFFFF" stroke-width="7" />
+
+            <!-- Seatpost & Saddle -->
+            <line id="svg-seatpost" x1="254" y1="146" x2="235" y2="86" stroke="#E5E5E5" stroke-width="5.5" />
+            <line id="svg-saddle" x1="206" y1="84" x2="264" y2="84" stroke="#FFFFFF" stroke-width="7" />
+
+            <!-- Stem & Handlebar (mutates shape for drop / flare / flat / aero) -->
+            <line id="svg-stem" x1="438" y1="122" x2="472" y2="112" stroke="#E5E5E5" stroke-width="6" />
+            <path id="svg-handlebar" d="M 472 112 L 496 112 C 512 112 514 142 492 152 L 474 152" fill="none" stroke="#FFFFFF" stroke-width="6.5" />
+
+            <!-- Bottom Bracket & Wheel Hubs -->
+            <circle id="svg-bb" cx="304" cy="295" r="13" fill="#111111" stroke="#FFFFFF" stroke-width="4" />
+            <circle id="svg-rear-hub" cx="176" cy="274" r="6" fill="#C8FF00" />
+            <circle id="svg-front-hub" cx="534" cy="274" r="6" fill="#C8FF00" />
+          </g>
+        </svg>
+
+        <div class="mt-3 pt-3 border-t flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-tech text-neutral-400" style="border-color:rgba(255,255,255,0.12)">
+          <span id="bfc-svg-footer-left">CRANK 172.5mm · STEM 90–110mm</span>
+          <span id="bfc-svg-footer-right">BAR DROP 65mm · STANDOVER OPTIMAL</span>
+        </div>
+      </div>
+
+      <!-- 4-Card Spec Readout Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="p-4 border" style="background:var(--ink);color:var(--bg);border-color:var(--ink)">
+          <div class="font-mono-tech text-[10px] uppercase tracking-wider opacity-75">Frame Size</div>
+          <div id="bfc-out-frame" class="font-display text-3xl sm:text-4xl mt-1" style="color:var(--volt)">
+            {initialFit.frameSizeCm} cm
+          </div>
+          <div id="bfc-out-frame-sub" class="font-mono-tech text-[11px] mt-0.5 opacity-85">
+            {initialFit.frameSizeIn}" · {initialFit.letterSize}
+          </div>
+        </div>
+
+        <div class="p-4 border studio-stage" style="border-color:var(--border-soft)">
+          <div class="font-mono-tech text-[10px] uppercase tracking-wider" style="color:var(--muted)">LeMond Saddle</div>
+          <div id="bfc-out-saddle" class="font-display text-3xl sm:text-4xl mt-1" style="color:var(--ink)">
+            {initialFit.lemondSaddleCm} cm
+          </div>
+          <div id="bfc-out-saddle-sub" class="font-mono-tech text-[11px] mt-0.5" style="color:var(--muted)">
+            Hamley: {initialFit.hamleySaddleCm} cm
+          </div>
+        </div>
+
+        <div class="p-4 border studio-stage" style="border-color:var(--border-soft)">
+          <div class="font-mono-tech text-[10px] uppercase tracking-wider" style="color:var(--muted)">Stack / Reach</div>
+          <div id="bfc-out-sr" class="font-display text-3xl sm:text-4xl mt-1" style="color:var(--ink)">
+            {initialFit.targetStackMm}/{initialFit.targetReachMm}
+          </div>
+          <div id="bfc-out-sr-sub" class="font-mono-tech text-[11px] mt-0.5" style="color:var(--muted)">
+            mm · Ratio {initialFit.stackToReachRatio}
+          </div>
+        </div>
+
+        <div class="p-4 border studio-stage" style="border-color:var(--border-soft)">
+          <div id="bfc-out-brand-label" class="font-mono-tech text-[10px] uppercase tracking-wider" style="color:var(--muted)">
+            {BRAND_CHARTS[initialBrand].name} Match
+          </div>
+          <div id="bfc-out-brand" class="font-display text-3xl sm:text-4xl mt-1" style="color:var(--ink)">
+            {initialFit.brandMatch}
+          </div>
+          <div id="bfc-out-standover" class="font-mono-tech text-[11px] mt-0.5" style="color:var(--success)">
+            +{initialFit.standoverClearanceCm} cm clearance
+          </div>
+        </div>
+      </div>
+
+      <!-- Limb-Ratio Verdict Bar -->
+      <div class="p-4 border-l-4 text-xs sm:text-sm leading-relaxed studio-stage" style="border-left-color:var(--ink);color:var(--charcoal)">
+        <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider mr-2" style="color:var(--ink)">FIT VERDICT:</span>
+        <span id="bfc-out-note">{initialFit.betweenSizesNote}</span>
+      </div>
+
+      <!-- Action Toolbar -->
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <button type="button" id="bfc-btn-png" class="ui-btn-primary h-11 px-5 text-xs cursor-pointer inline-flex items-center gap-1.5">
+          <span>↓ 1200×630 PNG Fit Card</span>
+        </button>
+        <button type="button" id="bfc-btn-share" class="ui-btn-secondary h-11 px-4 text-xs cursor-pointer">
+          Share Fit
+        </button>
+        <button type="button" id="bfc-btn-print" class="ui-btn-secondary h-11 px-4 text-xs cursor-pointer">
+          Print Fit Sheet
+        </button>
+        <button type="button" id="bfc-btn-copy" class="ui-btn-secondary h-11 px-4 text-xs cursor-pointer">
+          Copy Link
+        </button>
+        <button type="button" id="bfc-btn-embed" class="ui-btn-secondary h-11 px-4 text-xs cursor-pointer font-mono-tech">
+          &lt;&gt; Embed
+        </button>
+        <span id="bfc-toast" class="font-mono-tech text-xs font-semibold ml-1" style="color:var(--success)" aria-live="polite"></span>
+      </div>
+
+      <!-- Context-Aware Matched Gear Strip (updates dynamically by discipline) -->
+      <div class="pt-4 border-t space-y-3 no-print" style="border-color:var(--border-soft)">
+        <div class="flex items-center justify-between gap-2">
+          <span id="bfc-gear-heading" class="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="color:var(--ink)">
+            Matched Setup Gear for Road Bike
+          </span>
+          <span class="text-[10px]" style="color:var(--muted)">Amazon Associate Links</span>
+        </div>
+        <div id="bfc-gear-strip" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          {SITE.defaultAffiliates.slice(0, 3).map((item) => (
+            <a
+              href={`/api/go?p=${encodeURIComponent(item.slug)}&attr=workbench_gear`}
+              target="_blank"
+              rel="sponsored nofollow noopener"
+              class="p-3 border flex flex-col justify-between gap-2 hover:opacity-90 transition studio-stage"
+              style="border-color:var(--border-soft)"
+            >
+              <div>
+                <div class="font-mono-tech text-[10px] font-bold uppercase" style="color:var(--muted)">{item.badge}</div>
+                <div class="text-xs font-bold mt-0.5 leading-snug" style="color:var(--ink)">{item.name}</div>
+              </div>
+              <div class="font-mono-tech text-[11px] font-semibold underline" style="color:var(--ink)">
+                Check Price on Amazon →
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 390px Mobile Sticky Live Fit Bar -->
+  <div
+    class="mobile-sticky-fit md:hidden fixed bottom-0 inset-x-0 z-40 border-t px-4 py-2.5 flex items-center justify-between gap-3 no-print"
+    style="background:var(--ink);color:var(--bg);border-color:var(--border)"
+  >
+    <div class="min-w-0">
+      <div class="font-mono-tech text-[10px] uppercase opacity-75">Live Fit</div>
+      <div id="bfc-mobile-bar-text" class="font-mono-tech text-xs font-bold truncate" style="color:var(--volt)">
+        {initialFit.frameSizeCm} cm ({initialFit.letterSize}) · Saddle {initialFit.lemondSaddleCm} cm
+      </div>
+    </div>
+    <button
+      type="button"
+      id="bfc-mobile-png-btn"
+      class="shrink-0 rounded-full px-3.5 h-9 text-xs font-bold cursor-pointer"
+      style="background:var(--volt);color:var(--volt-ink)"
+    >
+      ↓ PNG
+    </button>
+  </div>
+</section>
+
+<script
+  is:inline
+  define:vars={{
+    DISCIPLINES_DATA: DISCIPLINES,
+    POSTURES_DATA: POSTURES,
+    BRAND_CHARTS_DATA: BRAND_CHARTS,
+    AFFILIATES_DATA: affiliatesPayload,
+    SITE_URL: SITE.url,
+  }}
+>
+  (function () {
+    var root = document.getElementById('workbench');
+    if (!root || root.dataset.bfcInit === '1') return;
+    root.dataset.bfcInit = '1';
+
+    var state = {
+      unit: 'metric',
+      discipline: root.dataset.initDiscipline || 'road',
+      heightCm: Number(root.dataset.initHeight) || 178,
+      inseamCm: Number(root.dataset.initInseam) || 82,
+      posture: root.dataset.initPosture || 'balanced',
+      brand: root.dataset.initBrand || 'trek',
+    };
+
+    // Hydrate from URL query params
+    try {
+      var qs = new URLSearchParams(location.search);
+      var qType = (qs.get('type') || qs.get('discipline') || '').toLowerCase();
+      if (DISCIPLINES_DATA[qType]) state.discipline = qType;
+      var qHeight = Number(qs.get('height'));
+      if (qHeight >= 145 && qHeight <= 208) state.heightCm = Math.round(qHeight);
+      var qInseam = Number(qs.get('inseam'));
+      if (qInseam >= 65 && qInseam <= 102) state.inseamCm = Math.round(qInseam * 2) / 2;
+      var qPosture = (qs.get('posture') || '').toLowerCase();
+      if (POSTURES_DATA[qPosture]) state.posture = qPosture;
+      var qBrand = (qs.get('brand') || '').toLowerCase();
+      if (BRAND_CHARTS_DATA[qBrand]) state.brand = qBrand;
+      var qUnit = (qs.get('unit') || '').toLowerCase();
+      if (qUnit === 'imperial' || qUnit === 'metric') state.unit = qUnit;
+    } catch (e) {}
+
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function cmToFtIn(cm) {
+      var totalIn = Math.round(cm / 2.54);
+      var ft = Math.floor(totalIn / 12);
+      var inch = totalIn % 12;
+      return { ft: ft, inch: inch, label: ft + "'" + inch + '"' };
+    }
+
+    function getLetterSize(h, i) {
+      var c = h * 0.55 + (i / 0.455) * 0.45;
+      if (c < 161) return 'XS';
+      if (c < 169) return 'S';
+      if (c < 176) return 'M';
+      if (c < 182) return 'M/L';
+      if (c < 189) return 'L';
+      if (c < 196) return 'XL';
+      return 'XXL';
+    }
+
+    function getCrankLength(inseam) {
+      if (inseam < 74) return 165;
+      if (inseam < 81) return 170;
+      if (inseam < 87) return 172.5;
+      return 175;
+    }
+
+    function matchBrand(brandId, h, i) {
+      var chart = BRAND_CHARTS_DATA[brandId] || BRAND_CHARTS_DATA.trek;
+      var best = chart.rows[0];
+      var bestScore = Infinity;
+      for (var k = 0; k < chart.rows.length; k++) {
+        var r = chart.rows[k];
+        var midH = (r.minHeightCm + r.maxHeightCm) / 2;
+        var midI = (r.minInseamCm + r.maxInseamCm) / 2;
+        var score = Math.abs(h - midH) * 0.6 + Math.abs(i - midI) * 1.1;
+        if (score < bestScore) {
+          bestScore = score;
+          best = r;
+        }
+      }
+      return best;
+    }
+
+    function computeFit() {
+      var dSpec = DISCIPLINES_DATA[state.discipline] || DISCIPLINES_DATA.road;
+      var pSpec = POSTURES_DATA[state.posture] || POSTURES_DATA.balanced;
+      var h = clamp(state.heightCm, 145, 208);
+      var ins = clamp(state.inseamCm, 65, 102);
+
+      var rawFrame = ins * dSpec.inseamFactor * 0.82 + h * 0.455 * dSpec.inseamFactor * 0.18;
+      var frameCm = Math.round(rawFrame * 2) / 2;
+      var frameIn = Math.round((frameCm / 2.54) * 10) / 10;
+      var letter = getLetterSize(h, ins);
+
+      var lemondCm = Math.round(ins * 0.883 * 10) / 10;
+      var crankMm = getCrankLength(ins);
+      var hamleyCm = Math.round((ins * 1.09 - crankMm / 10) * 10) / 10;
+
+      var srRatio = Math.round((dSpec.baseStackToReach + pSpec.srDelta) * 100) / 100;
+      var baseStack = ins * 6.85 + (state.discipline === 'mtb' ? 38 : state.discipline === 'hybrid' ? 28 : state.discipline === 'tt' ? -42 : 0);
+      var stackMm = Math.round(baseStack + (state.posture === 'upright' ? 18 : state.posture === 'aggressive' ? -18 : 0));
+      var torsoFactor = clamp((h - ins) / 96, 0.93, 1.07);
+      var reachMm = Math.round((stackMm / srRatio) * torsoFactor);
+      var barDropMm = Math.round(dSpec.baseBarDropMm + pSpec.barDropDeltaMm);
+
+      var standoverCm = Math.round((ins - (dSpec.standoverMinCm + dSpec.standoverMaxCm) / 2 + (state.posture === 'upright' ? -0.6 : 0.4)) * 10) / 10;
+      var clearanceCm = Math.round((ins - standoverCm) * 10) / 10;
+      var standoverStatus = clearanceCm < dSpec.standoverMinCm ? 'Tight' : clearanceCm > dSpec.standoverMaxCm + 2 ? 'Generous' : 'Optimal';
+
+      var bRow = matchBrand(state.brand, h, ins);
+      var brandMatch = state.discipline === 'mtb' ? bRow.mtbSize : bRow.roadSize;
+
+      var ratio = ins / h;
+      var note =
+        ratio >= 0.475
+          ? 'Long-legged ratio (>47.5%): prioritize Stack height and pair with a 10 mm shorter stem rather than sizing down too far.'
+          : ratio <= 0.435
+          ? 'Long-torso ratio (<43.5%): verify Standover clearance first; sizing down with a +10 mm stem prevents cramped reach.'
+          : 'Balanced limb ratio (44%–47%): standard brand chart sizing fits cleanly; size down for sharper race handling or up for endurance stability.';
+
+      return {
+        dSpec: dSpec,
+        pSpec: pSpec,
+        frameCm: frameCm,
+        frameIn: frameIn,
+        letter: letter,
+        lemondCm: lemondCm,
+        hamleyCm: hamleyCm,
+        stackMm: stackMm,
+        reachMm: reachMm,
+        srRatio: srRatio,
+        barDropMm: barDropMm,
+        crankMm: crankMm,
+        standoverCm: standoverCm,
+        clearanceCm: clearanceCm,
+        standoverStatus: standoverStatus,
+        brandMatch: brandMatch,
+        note: note,
+      };
+    }
+
+    function setElAttr(id, attrs) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      for (var k in attrs) {
+        if (Object.prototype.hasOwnProperty.call(attrs, k)) {
+          el.setAttribute(k, String(attrs[k]));
+        }
+      }
+    }
+
+    function setElText(id, txt) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = txt;
+    }
+
+    // TRUE DYNAMIC SVG COORDINATE ENGINE (mm -> SVG viewBox 720x410)
+    function updateSvgBlueprint(fit) {
+      var d = fit.dSpec;
+      var scale = 0.295; // px per mm
+      var groundY = 376;
+      var wheelR = Math.round(d.wheelRadiusMm * scale);
+      var axleY = groundY - wheelR;
+      var bbY = Math.round(axleY + d.bbDropMm * scale);
+
+      var csPx = d.chainstayMm * scale;
+      var bbX = 304;
+      var rearAxleX = Math.round(bbX - Math.sqrt(Math.max(100, csPx * csPx - (bbY - axleY) * (bbY - axleY))));
+
+      // Head tube top from BB + Reach & Stack
+      var htTopX = Math.round(bbX + fit.reachMm * scale);
+      var htTopY = Math.round(bbY - fit.stackMm * scale);
+
+      // Head tube bottom along HTA
+      var htaRad = (d.headTubeAngleDeg * Math.PI) / 180;
+      var htLenPx = clamp(Math.round((fit.stackMm - 420) * 0.28 + 38), 32, 68);
+      var htBotX = Math.round(htTopX + Math.cos(htaRad) * htLenPx);
+      var htBotY = Math.round(htTopY + Math.sin(htaRad) * htLenPx);
+
+      // Front axle from fork + trail
+      var forkDy = axleY - htBotY;
+      var forkDx = Math.round(forkDy / Math.tan(htaRad) + 14);
+      var frontAxleX = clamp(htBotX + forkDx, 470, 610);
+
+      // Seat tube top along STA (sloping top tube for MTB/Gravel/Hybrid)
+      var staRad = (d.seatTubeAngleDeg * Math.PI) / 180;
+      var slopeFactor = d.id === 'mtb' ? 0.78 : d.id === 'gravel' || d.id === 'hybrid' ? 0.88 : d.id === 'tt' ? 0.96 : 0.92;
+      var stPx = fit.frameCm * 10 * slopeFactor * scale;
+      var stTopX = Math.round(bbX - Math.cos(staRad) * stPx);
+      var stTopY = Math.round(bbY - Math.sin(staRad) * stPx);
+
+      // Saddle top (LeMond 0.883x inseam from BB along STA)
+      var saddleDistPx = fit.lemondCm * 10 * scale;
+      var saddleX = Math.round(bbX - Math.cos(staRad) * saddleDistPx);
+      var saddleY = Math.max(44, Math.round(bbY - Math.sin(staRad) * saddleDistPx));
+
+      // Stem & Handlebar position reflecting posture barDropMm
+      var stemLenPx = state.posture === 'aggressive' ? 36 : state.posture === 'upright' ? 24 : 30;
+      var barY = clamp(Math.round(saddleY + fit.barDropMm * scale), 64, 190);
+      var barX = Math.min(620, htTopX + stemLenPx);
+      var stemBaseY = clamp(barY + 8, htTopY - 22, htTopY + 6);
+
+      // Mutate wheels
+      setElAttr('svg-rear-tire', { cx: rearAxleX, cy: axleY, r: wheelR, 'stroke-width': d.id === 'mtb' ? 11 : d.id === 'gravel' ? 9.5 : 7.5 });
+      setElAttr('svg-rear-rim', { cx: rearAxleX, cy: axleY, r: wheelR - 12 });
+      setElAttr('svg-front-tire', { cx: frontAxleX, cy: axleY, r: wheelR, 'stroke-width': d.id === 'mtb' ? 11 : d.id === 'gravel' ? 9.5 : 7.5 });
+      setElAttr('svg-front-rim', { cx: frontAxleX, cy: axleY, r: wheelR - 12 });
+      setElAttr('svg-rear-hub', { cx: rearAxleX, cy: axleY });
+      setElAttr('svg-front-hub', { cx: frontAxleX, cy: axleY });
+      setElAttr('svg-bb', { cx: bbX, cy: bbY });
+
+      // Mutate frame tubes
+      setElAttr('svg-chainstay', { x1: rearAxleX, y1: axleY, x2: bbX, y2: bbY });
+      setElAttr('svg-seatstay', { x1: rearAxleX, y1: axleY, x2: stTopX, y2: stTopY });
+      setElAttr('svg-seat-tube', { x1: bbX, y1: bbY, x2: stTopX, y2: stTopY });
+      setElAttr('svg-down-tube', { x1: bbX, y1: bbY, x2: htBotX, y2: htBotY });
+      setElAttr('svg-top-tube', { x1: stTopX, y1: stTopY, x2: htTopX, y2: htTopY });
+      setElAttr('svg-head-tube', { x1: htTopX, y1: htTopY, x2: htBotX, y2: htBotY });
+      setElAttr('svg-fork', { x1: htBotX, y1: htBotY, x2: frontAxleX, y2: axleY });
+
+      // Mutate seatpost & saddle
+      setElAttr('svg-seatpost', { x1: stTopX, y1: stTopY, x2: saddleX, y2: saddleY + 2 });
+      setElAttr('svg-saddle', { x1: saddleX - 28, y1: saddleY, x2: saddleX + 26, y2: saddleY });
+
+      // Mutate stem & handlebar path by discipline
+      setElAttr('svg-stem', { x1: htTopX, y1: stemBaseY, x2: barX, y2: barY });
+      var barPath = '';
+      if (d.barStyle === 'drop') {
+        barPath = 'M ' + barX + ' ' + barY + ' L ' + (barX + 22) + ' ' + barY + ' C ' + (barX + 38) + ' ' + barY + ' ' + (barX + 40) + ' ' + (barY + 34) + ' ' + (barX + 18) + ' ' + (barY + 40) + ' L ' + (barX + 2) + ' ' + (barY + 40);
+      } else if (d.barStyle === 'flare') {
+        barPath = 'M ' + barX + ' ' + barY + ' L ' + (barX + 20) + ' ' + barY + ' C ' + (barX + 34) + ' ' + barY + ' ' + (barX + 36) + ' ' + (barY + 28) + ' ' + (barX + 20) + ' ' + (barY + 34) + ' L ' + (barX + 6) + ' ' + (barY + 36);
+      } else if (d.barStyle === 'aero') {
+        barPath = 'M ' + barX + ' ' + barY + ' L ' + (barX + 54) + ' ' + (barY - 6) + ' M ' + (barX + 4) + ' ' + (barY + 12) + ' L ' + (barX + 34) + ' ' + (barY + 12);
+      } else {
+        // flat MTB/hybrid bar with slight rise
+        barPath = 'M ' + (barX - 8) + ' ' + (barY - 4) + ' L ' + (barX + 18) + ' ' + (barY - 8);
+      }
+      setElAttr('svg-handlebar', { d: barPath });
+
+      // Mutate live dimension lines & callout labels
+      setElAttr('svg-dim-stack-line', { x1: bbX, y1: bbY, x2: bbX, y2: htTopY });
+      var stackMidY = Math.round((bbY + htTopY) / 2);
+      setElAttr('svg-dim-stack-bg', { x: bbX - 94, y: stackMidY - 12 });
+      setElAttr('svg-dim-stack-text', { x: bbX - 18, y: stackMidY + 2 });
+      setElText('svg-dim-stack-text', 'STACK ' + fit.stackMm + 'mm');
+
+      setElAttr('svg-dim-reach-line', { x1: bbX, y1: htTopY, x2: htTopX, y2: htTopY });
+      var reachMidX = Math.round((bbX + htTopX) / 2);
+      setElAttr('svg-dim-reach-bg', { x: reachMidX - 46, y: htTopY - 26 });
+      setElAttr('svg-dim-reach-text', { x: reachMidX, y: htTopY - 12 });
+      setElText('svg-dim-reach-text', 'REACH ' + fit.reachMm + 'mm');
+
+      setElAttr('svg-dim-saddle-line', { x1: bbX - 28, y1: bbY, x2: saddleX - 26, y2: saddleY });
+      setElAttr('svg-dim-saddle-text', { x: Math.max(24, saddleX - 110), y: Math.max(28, saddleY - 8) });
+      setElText('svg-dim-saddle-text', 'SADDLE ' + fit.lemondCm + 'cm');
+
+      var midTtX = Math.round((stTopX + htTopX) / 2);
+      var midTtY = Math.round((stTopY + htTopY) / 2);
+      setElAttr('svg-dim-standover-line', { x1: midTtX, y1: groundY, x2: midTtX, y2: midTtY });
+      setElAttr('svg-dim-standover-text', { x: midTtX + 8, y: groundY - 12 });
+      setElText('svg-dim-standover-text', 'STANDOVER ' + fit.standoverCm + 'cm');
+
+      // Blueprint header & footer readouts
+      setElText('bfc-svg-title', d.label.toUpperCase() + ' GEOMETRY BLUEPRINT · ' + d.wheelLabel.toUpperCase());
+      setElText('bfc-svg-angles', 'STA ' + d.seatTubeAngleDeg + '° · HTA ' + d.headTubeAngleDeg + '° · DROP ' + fit.barDropMm + 'mm');
+      setElText('bfc-svg-footer-left', 'CRANK ' + fit.crankMm + 'mm · STEM ' + fit.pSpec.stemRangeMm);
+      setElText('bfc-svg-footer-right', 'BAR DROP ' + fit.barDropMm + 'mm · STANDOVER ' + fit.standoverStatus.toUpperCase());
+    }
+
+    function updateGearStrip(fit) {
+      var strip = document.getElementById('bfc-gear-strip');
+      var heading = document.getElementById('bfc-gear-heading');
+      if (!strip) return;
+      if (heading) heading.textContent = 'Matched Setup Gear for ' + fit.dSpec.label;
+      var slugs = fit.dSpec.matchedGearSlugs || ['smart-trainer', 'road-helmet', 'bike-computer'];
+      var bySlug = {};
+      for (var i = 0; i < AFFILIATES_DATA.length; i++) bySlug[AFFILIATES_DATA[i].slug] = AFFILIATES_DATA[i];
+
+      var html = '';
+      for (var j = 0; j < slugs.length; j++) {
+        var item = bySlug[slugs[j]] || AFFILIATES_DATA[j];
+        if (!item) continue;
+        html +=
+          '<a href="/api/go?p=' + encodeURIComponent(item.slug) + '&attr=workbench_' + encodeURIComponent(state.discipline) + '"' +
+          ' target="_blank" rel="sponsored nofollow noopener"' +
+          ' class="p-3 border flex flex-col justify-between gap-2 hover:opacity-90 transition studio-stage" style="border-color:var(--border-soft)">' +
+          '<div>' +
+          '<div class="font-mono-tech text-[10px] font-bold uppercase" style="color:var(--muted)">' + item.badge + '</div>' +
+          '<div class="text-xs font-bold mt-0.5 leading-snug" style="color:var(--ink)">' + item.name + '</div>' +
+          '</div>' +
+          '<div class="font-mono-tech text-[11px] font-semibold underline" style="color:var(--ink)">Check Price on Amazon →</div>' +
+          '</a>';
+      }
+      strip.innerHTML = html;
+    }
+
+    function syncInputsUI() {
+      var hSlider = document.getElementById('bfc-height-slider');
+      var hCmInput = document.getElementById('bfc-height-cm');
+      var hFtInput = document.getElementById('bfc-height-ft');
+      var hInInput = document.getElementById('bfc-height-in');
+      var iSlider = document.getElementById('bfc-inseam-slider');
+      var iCmInput = document.getElementById('bfc-inseam-cm');
+      var iInInput = document.getElementById('bfc-inseam-in');
+
+      if (hSlider) hSlider.value = String(state.heightCm);
+      if (hCmInput) hCmInput.value = String(state.heightCm);
+      var fi = cmToFtIn(state.heightCm);
+      if (hFtInput) hFtInput.value = String(fi.ft);
+      if (hInInput) hInInput.value = String(fi.inch);
+      setElText('bfc-height-dual-readout', fi.label + ' · ' + state.heightCm + ' cm');
+
+      if (iSlider) iSlider.value = String(state.inseamCm);
+      if (iCmInput) iCmInput.value = String(state.inseamCm);
+      var insIn = Math.round((state.inseamCm / 2.54) * 10) / 10;
+      if (iInInput) iInInput.value = String(insIn);
+      setElText('bfc-inseam-dual-readout', insIn + '" · ' + state.inseamCm.toFixed(1) + ' cm');
+
+      // Unit wrappers
+      var hm = document.getElementById('bfc-height-metric-wrap');
+      var hi = document.getElementById('bfc-height-imperial-wrap');
+      var im = document.getElementById('bfc-inseam-metric-wrap');
+      var ii = document.getElementById('bfc-inseam-imperial-wrap');
+      var isImp = state.unit === 'imperial';
+      if (hm) { hm.classList.toggle('hidden', isImp); hm.classList.toggle('flex', !isImp); }
+      if (hi) { hi.classList.toggle('hidden', !isImp); hi.classList.toggle('flex', isImp); }
+      if (im) { im.classList.toggle('hidden', isImp); im.classList.toggle('flex', !isImp); }
+      if (ii) { ii.classList.toggle('hidden', !isImp); ii.classList.toggle('flex', isImp); }
+
+      var btnM = document.getElementById('bfc-unit-metric');
+      var btnI = document.getElementById('bfc-unit-imperial');
+      if (btnM) { btnM.classList.toggle('is-active', !isImp); btnM.setAttribute('aria-pressed', String(!isImp)); }
+      if (btnI) { btnI.classList.toggle('is-active', isImp); btnI.setAttribute('aria-pressed', String(isImp)); }
+
+      // Active pills
+      root.querySelectorAll('[data-discipline-btn]').forEach(function (b) {
+        var on = b.getAttribute('data-discipline-btn') === state.discipline;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      root.querySelectorAll('[data-posture-btn]').forEach(function (b) {
+        var on = b.getAttribute('data-posture-btn') === state.posture;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      root.querySelectorAll('[data-brand-btn]').forEach(function (b) {
+        var on = b.getAttribute('data-brand-btn') === state.brand;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+    }
+
+    var latestFit = null;
+
+    function renderAll() {
+      syncInputsUI();
+      var fit = computeFit();
+      latestFit = fit;
+
+      setElText('bfc-wheel-label', fit.dSpec.wheelLabel);
+      setElText('bfc-posture-sr', 'S/R ' + fit.srRatio);
+
+      var brandChart = BRAND_CHARTS_DATA[state.brand] || BRAND_CHARTS_DATA.trek;
+      var brandLink = document.getElementById('bfc-brand-chart-link');
+      if (brandLink) {
+        brandLink.setAttribute('href', '/brands/' + brandChart.slug + '/');
+        brandLink.textContent = 'Full ' + brandChart.name + ' Chart →';
+      }
+
+      if (state.unit === 'imperial') {
+        setElText('bfc-out-frame', fit.frameIn + '"');
+        setElText('bfc-out-frame-sub', fit.frameCm + ' cm · ' + fit.letter);
+        var saddleIn = Math.round((fit.lemondCm / 2.54) * 10) / 10;
+        var hamleyIn = Math.round((fit.hamleyCm / 2.54) * 10) / 10;
+        setElText('bfc-out-saddle', saddleIn + '"');
+        setElText('bfc-out-saddle-sub', 'Hamley: ' + hamleyIn + '"');
+        var clearIn = Math.round((fit.clearanceCm / 2.54) * 10) / 10;
+        setElText('bfc-out-standover', '+' + clearIn + '" clearance');
+      } else {
+        setElText('bfc-out-frame', fit.frameCm + ' cm');
+        setElText('bfc-out-frame-sub', fit.frameIn + '" · ' + fit.letter);
+        setElText('bfc-out-saddle', fit.lemondCm + ' cm');
+        setElText('bfc-out-saddle-sub', 'Hamley: ' + fit.hamleyCm + ' cm');
+        setElText('bfc-out-standover', '+' + fit.clearanceCm + ' cm clearance');
+      }
+
+      setElText('bfc-out-sr', fit.stackMm + '/' + fit.reachMm);
+      setElText('bfc-out-sr-sub', 'mm · Ratio ' + fit.srRatio);
+      setElText('bfc-out-brand-label', brandChart.name + ' Match');
+      setElText('bfc-out-brand', fit.brandMatch);
+      setElText('bfc-out-note', fit.note);
+      setElText('bfc-mobile-bar-text', fit.frameCm + ' cm (' + fit.letter + ') · Saddle ' + fit.lemondCm + ' cm · ' + brandChart.name + ' ' + fit.brandMatch);
+
+      updateSvgBlueprint(fit);
+      updateGearStrip(fit);
+    }
+
+    // Safari-safe clipboard copy helper (zero bare navigator.clipboard.writeText)
+    function safeCopyText(text) {
+      return new Promise(function (resolve) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () { resolve(true); }).catch(function () {
+            resolve(fallbackCopy(text));
+          });
+        } else {
+          resolve(fallbackCopy(text));
+        }
+      });
+    }
+
+    function fallbackCopy(text) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function showToast(msg) {
+      var el = document.getElementById('bfc-toast');
+      if (!el) return;
+      el.textContent = msg;
+      clearTimeout(el._tid);
+      el._tid = setTimeout(function () { el.textContent = ''; }, 2800);
+    }
+
+    function getShareUrl() {
+      return (
+        SITE_URL +
+        '/calculator/?type=' + encodeURIComponent(state.discipline) +
+        '&height=' + encodeURIComponent(state.heightCm) +
+        '&inseam=' + encodeURIComponent(state.inseamCm) +
+        '&posture=' + encodeURIComponent(state.posture) +
+        '&brand=' + encodeURIComponent(state.brand) +
+        '&unit=' + encodeURIComponent(state.unit)
+      );
+    }
+
+    // 1200x630 Canvas PNG Fit Card Generator
+    function downloadPngFitCard() {
+      if (!latestFit) return;
+      var fit = latestFit;
+      var brandChart = BRAND_CHARTS_DATA[state.brand] || BRAND_CHARTS_DATA.trek;
+      var canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 630;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      // Dark Nike Technical Blueprint background
+      ctx.fillStyle = '#111111';
+      ctx.fillRect(0, 0, 1200, 630);
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = 1;
+      for (var gx = 0; gx <= 1200; gx += 60) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, 630); ctx.stroke(); }
+      for (var gy = 0; gy <= 630; gy += 60) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(1200, gy); ctx.stroke(); }
+
+      // Volt Top Pill
+      ctx.fillStyle = '#C8FF00';
+      ctx.fillRect(60, 52, 270, 34);
+      ctx.fillStyle = '#111111';
+      ctx.font = 'bold 15px monospace';
+      ctx.fillText('BIKEFRAMECALC.COM FIT CARD', 76, 74);
+
+      // Headline
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 68px Arial, Helvetica, sans-serif';
+      ctx.fillText(fit.dSpec.label.toUpperCase() + ' FIT', 60, 168);
+
+      var fi = cmToFtIn(state.heightCm);
+      ctx.fillStyle = '#CACACB';
+      ctx.font = '600 22px Arial, Helvetica, sans-serif';
+      ctx.fillText('Rider: ' + state.heightCm + ' cm (' + fi.label + ')  ·  Inseam: ' + state.inseamCm + ' cm  ·  ' + fit.pSpec.label, 60, 214);
+
+      // 4 Stat Boxes
+      var boxes = [
+        { k: 'FRAME SIZE', v: fit.frameCm + ' cm', s: fit.frameIn + '" · ' + fit.letter, hi: true },
+        { k: 'LEMOND SADDLE', v: fit.lemondCm + ' cm', s: 'Hamley ' + fit.hamleyCm + ' cm', hi: false },
+        { k: 'STACK / REACH', v: fit.stackMm + '/' + fit.reachMm, s: 'mm · Ratio ' + fit.srRatio, hi: false },
+        { k: brandChart.name.toUpperCase() + ' MATCH', v: fit.brandMatch, s: 'Crank ' + fit.crankMm + 'mm', hi: false },
+      ];
+      for (var b = 0; b < boxes.length; b++) {
+        var bx = 60 + b * 276;
+        var by = 264;
+        ctx.fillStyle = boxes[b].hi ? '#C8FF00' : '#1C1C1F';
+        ctx.fillRect(bx, by, 256, 152);
+        ctx.strokeStyle = boxes[b].hi ? '#C8FF00' : '#39393B';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx, by, 256, 152);
+
+        ctx.fillStyle = boxes[b].hi ? '#111111' : '#9E9EA0';
+        ctx.font = 'bold 14px monospace';
+        ctx.fillText(boxes[b].k, bx + 20, by + 34);
+
+        ctx.fillStyle = boxes[b].hi ? '#111111' : '#FFFFFF';
+        ctx.font = '900 42px Arial, Helvetica, sans-serif';
+        ctx.fillText(boxes[b].v, bx + 20, by + 94);
+
+        ctx.fillStyle = boxes[b].hi ? '#222222' : '#CACACB';
+        ctx.font = '600 16px monospace';
+        ctx.fillText(boxes[b].s, bx + 20, by + 128);
+      }
+
+      // Verdict bar
+      ctx.fillStyle = '#1C1C1F';
+      ctx.fillRect(60, 448, 1080, 90);
+      ctx.fillStyle = '#C8FF00';
+      ctx.fillRect(60, 448, 8, 90);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '600 18px Arial, Helvetica, sans-serif';
+      ctx.fillText('Standover: ' + fit.standoverCm + ' cm (+' + fit.clearanceCm + ' cm clearance · ' + fit.standoverStatus + ')   |   Stem: ' + fit.pSpec.stemRangeMm, 86, 484);
+      ctx.fillStyle = '#CACACB';
+      ctx.font = '400 16px Arial, Helvetica, sans-serif';
+      ctx.fillText(fit.note.slice(0, 112), 86, 518);
+
+      // Footer
+      ctx.fillStyle = '#9E9EA0';
+      ctx.font = '600 15px monospace';
+      ctx.fillText('GENERATED AT HTTPS://BIKEFRAMECALC.COM · LEMOND 0.883X & STACK/REACH BLUEPRINT', 60, 586);
+
+      var link = document.createElement('a');
+      link.download = 'bikeframecalc-' + state.discipline + '-' + state.heightCm + 'cm.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('PNG Fit Card downloaded!');
+    }
+
+    // Event bindings
+    var btnMetric = document.getElementById('bfc-unit-metric');
+    var btnImp = document.getElementById('bfc-unit-imperial');
+    if (btnMetric) btnMetric.addEventListener('click', function () { state.unit = 'metric'; renderAll(); });
+    if (btnImp) btnImp.addEventListener('click', function () { state.unit = 'imperial'; renderAll(); });
+
+    root.querySelectorAll('[data-discipline-btn]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.discipline = btn.getAttribute('data-discipline-btn') || 'road';
+        renderAll();
+      });
+    });
+    root.querySelectorAll('[data-posture-btn]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.posture = btn.getAttribute('data-posture-btn') || 'balanced';
+        renderAll();
+      });
+    });
+    root.querySelectorAll('[data-brand-btn]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.brand = btn.getAttribute('data-brand-btn') || 'trek';
+        renderAll();
+      });
+    });
+
+    var hSlider = document.getElementById('bfc-height-slider');
+    var hCm = document.getElementById('bfc-height-cm');
+    var hFt = document.getElementById('bfc-height-ft');
+    var hIn = document.getElementById('bfc-height-in');
+    var iSlider = document.getElementById('bfc-inseam-slider');
+    var iCm = document.getElementById('bfc-inseam-cm');
+    var iIn = document.getElementById('bfc-inseam-in');
+
+    if (hSlider) hSlider.addEventListener('input', function () { state.heightCm = clamp(Number(hSlider.value) || 178, 145, 208); renderAll(); });
+    if (hCm) hCm.addEventListener('change', function () { state.heightCm = clamp(Math.round(Number(hCm.value) || 178), 145, 208); renderAll(); });
+    function onImperialHeight() {
+      var ft = clamp(Number(hFt && hFt.value) || 5, 4, 6);
+      var inch = clamp(Number(hIn && hIn.value) || 10, 0, 11);
+      state.heightCm = clamp(Math.round((ft * 12 + inch) * 2.54), 145, 208);
+      renderAll();
+    }
+    if (hFt) hFt.addEventListener('change', onImperialHeight);
+    if (hIn) hIn.addEventListener('change', onImperialHeight);
+
+    if (iSlider) iSlider.addEventListener('input', function () { state.inseamCm = clamp(Number(iSlider.value) || 82, 65, 102); renderAll(); });
+    if (iCm) iCm.addEventListener('change', function () { state.inseamCm = clamp(Math.round((Number(iCm.value) || 82) * 2) / 2, 65, 102); renderAll(); });
+    if (iIn) iIn.addEventListener('change', function () { state.inseamCm = clamp(Math.round((Number(iIn.value) || 32.3) * 2.54 * 2) / 2, 65, 102); renderAll(); });
+
+    var btnEst = document.getElementById('bfc-estimate-inseam');
+    if (btnEst) {
+      btnEst.addEventListener('click', function () {
+        state.inseamCm = clamp(Math.round(state.heightCm * 0.455 * 2) / 2, 65, 102);
+        renderAll();
+        showToast('Inseam estimated at 45.5% of height');
+      });
+    }
+
+    var btnPng = document.getElementById('bfc-btn-png');
+    var btnMobPng = document.getElementById('bfc-mobile-png-btn');
+    if (btnPng) btnPng.addEventListener('click', downloadPngFitCard);
+    if (btnMobPng) btnMobPng.addEventListener('click', downloadPngFitCard);
+
+    var btnPrint = document.getElementById('bfc-btn-print');
+    if (btnPrint) btnPrint.addEventListener('click', function () { window.print(); });
+
+    var btnCopy = document.getElementById('bfc-btn-copy');
+    if (btnCopy) {
+      btnCopy.addEventListener('click', function () {
+        safeCopyText(getShareUrl()).then(function (ok) {
+          showToast(ok ? 'Parameterized fit link copied!' : 'Copy failed — use address bar');
+        });
+      });
+    }
+
+    var btnShare = document.getElementById('bfc-btn-share');
+    if (btnShare) {
+      btnShare.addEventListener('click', function () {
+        var url = getShareUrl();
+        var title = 'My Bike Frame Fit (' + (latestFit ? latestFit.frameCm + ' cm' : 'Custom') + ') — BikeFrameCalc';
+        if (navigator.share) {
+          navigator.share({ title: title, text: 'Check my calculated bike frame size & LeMond saddle height:', url: url }).catch(function () {});
+        } else {
+          safeCopyText(url).then(function (ok) {
+            showToast(ok ? 'Share link copied!' : 'Copy link manually');
+          });
+        }
+      });
+    }
+
+    var btnEmbed = document.getElementById('bfc-btn-embed');
+    if (btnEmbed) {
+      btnEmbed.addEventListener('click', function () {
+        var embedUrl = getShareUrl() + '&embed=1';
+        var snippet = '<iframe src="' + embedUrl + '" width="100%" height="760" style="border:0;" loading="lazy" title="BikeFrameCalc Interactive Bike Frame Size Calculator"></iframe>';
+        safeCopyText(snippet).then(function (ok) {
+          showToast(ok ? 'Embed <iframe> copied!' : 'Copy embed manually');
+        });
+      });
+    }
+
+    renderAll();
+  })();
+</script>

@@ -1,0 +1,22 @@
+# BikeFrameCalc
+
+> Bike Frame Size Calculator & Dynamic SVG Geometry Blueprint (Road, Gravel, MTB, Hybrid, Time Trial)
+
+## Key Pages
+- [Home & Geometry Workbench](https://bikeframecalc.com/): Interactive bicycle frame size calculator with dynamic SVG blueprint, LeMond 0.883× saddle height, stack & reach, and 5 brand size matchers
+- [Full-Screen Calculator](https://bikeframecalc.com/calculator/): Direct workbench with URL parameter support (`?type=road&height=178&inseam=82&posture=balanced&brand=trek`)
+- [Bike Types Hub](https://bikeframecalc.com/types/): Road, Mountain (MTB), Gravel, Hybrid/City, and Women's frame sizing charts
+- [Brand Size Charts Hub](https://bikeframecalc.com/brands/): Official sizing comparisons for Trek, Specialized, Giant, Canyon, and Cannondale
+- [Bike Size by Height Hub](https://bikeframecalc.com/heights/): Dedicated fit tables for 5'4", 5'6", 5'8", 5'10", 6'0", and 6'2" riders
+- [Bike Fit Guides](https://bikeframecalc.com/guides/): How to measure inseam, LeMond 0.883× saddle formula, Stack & Reach explained, and between-two-sizes decision matrix
+- [About & Methodology](https://bikeframecalc.com/about/): Transparent formulas, references (Park Tool, Sheldon Brown), and when to book a professional bike fit
+- [Privacy](https://bikeframecalc.com/privacy/): Privacy and cookie policy
+- [Affiliate Disclosure](https://bikeframecalc.com/refund/): Amazon Associates disclosure and editorial policy
+
+## Agentic & MCP Discovery
+- [AI Catalog (ARD 1.0)](https://bikeframecalc.com/.well-known/ai-catalog.json): Machine-readable catalog of read-only MCP resources
+- [MCP Server Card](https://bikeframecalc.com/mcp/server-card): Tool schemas (`calculate_bike_frame_size`, `get_brand_size_chart`)
+- [Read-Only MCP Endpoint](https://bikeframecalc.com/mcp): JSON-RPC 2.0 Streamable HTTP endpoint (`tools/list`, `tools/call`)
+
+## Contact
+- Email: support@bikeframecalc.com

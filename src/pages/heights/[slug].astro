@@ -1,0 +1,271 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateShowcase from '../../components/AffiliateShowcase.astro';
+import { SITE } from '../../config/site';
+import { HEIGHT_PROFILE_PAGES, type HeightProfilePage } from '../../data/heights-data';
+import {
+  BRAND_CHARTS,
+  DISCIPLINES,
+  calculateBikeFit,
+  type BrandId,
+  type DisciplineId,
+} from '../../data/bike-geometry';
+
+export function getStaticPaths() {
+  return HEIGHT_PROFILE_PAGES.map((page) => ({
+    params: { slug: page.slug },
+    props: { page },
+  }));
+}
+
+const { page } = Astro.props as { page: HeightProfilePage };
+const disciplines: DisciplineId[] = ['road', 'gravel', 'mtb', 'hybrid', 'tt'];
+const brands: BrandId[] = ['trek', 'specialized', 'giant', 'canyon', 'cannondale'];
+
+const disciplineFits = disciplines.map((d) => ({
+  spec: DISCIPLINES[d],
+  fit: calculateBikeFit({
+    discipline: d,
+    heightCm: page.heightCm,
+    inseamCm: page.typicalInseamCm,
+    posture: 'balanced',
+    brand: 'trek',
+  }),
+}));
+
+const brandFits = brands.map((b) => ({
+  chart: BRAND_CHARTS[b],
+  road: calculateBikeFit({
+    discipline: 'road',
+    heightCm: page.heightCm,
+    inseamCm: page.typicalInseamCm,
+    posture: 'balanced',
+    brand: b,
+  }),
+  mtb: calculateBikeFit({
+    discipline: 'mtb',
+    heightCm: page.heightCm,
+    inseamCm: page.typicalInseamCm,
+    posture: 'balanced',
+    brand: b,
+  }),
+}));
+
+const inseamScenarios = [
+  { label: 'Shorter Legs', inseamCm: page.shortInseamCm, fit: calculateBikeFit({ discipline: 'road', heightCm: page.heightCm, inseamCm: page.shortInseamCm, posture: 'balanced', brand: 'trek' }) },
+  { label: 'Average Proportion', inseamCm: page.typicalInseamCm, fit: calculateBikeFit({ discipline: 'road', heightCm: page.heightCm, inseamCm: page.typicalInseamCm, posture: 'balanced', brand: 'trek' }) },
+  { label: 'Longer Legs', inseamCm: page.longInseamCm, fit: calculateBikeFit({ discipline: 'road', heightCm: page.heightCm, inseamCm: page.longInseamCm, posture: 'balanced', brand: 'trek' }) },
+];
+
+const siblingHeights = HEIGHT_PROFILE_PAGES.filter((h) => h.slug !== page.slug);
+
+const howToLd = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: `How to Size a Bike for a ${page.heightFtIn} (${page.heightCm} cm) Rider`,
+  description: page.metaDescription,
+  step: [
+    { '@type': 'HowToStep', position: 1, name: 'Measure barefoot inseam', text: `Check whether your barefoot inseam is near ${page.shortInseamCm} cm, ${page.typicalInseamCm} cm, or ${page.longInseamCm} cm.` },
+    { '@type': 'HowToStep', position: 2, name: 'Select discipline and brand match', text: 'Compare Road, Gravel, MTB, and Hybrid sizes across Trek, Specialized, Giant, Canyon, and Cannondale.' },
+    { '@type': 'HowToStep', position: 3, name: 'Set LeMond saddle height and cockpit', text: `Pair ${page.crankLengthMm} mm cranks with a ${page.stemRangeMm} stem and ${page.barWidthCm} handlebar.` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: page.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'By Height', item: `${SITE.url}/heights/` },
+    { '@type': 'ListItem', position: 3, name: `${page.heightFtIn} Bike Size`, item: `${SITE.url}/heights/${page.slug}/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={page.title}
+  description={page.metaDescription}
+  pageType="height_detail"
+  jsonLd={[howToLd, faqLd, breadcrumbLd]}
+>
+  <article class="mx-auto max-w-[1440px] px-4 sm:px-8 py-8 sm:py-12 space-y-10">
+    <nav aria-label="Breadcrumb" class="font-mono-tech text-xs flex items-center gap-2" style="color:var(--muted)">
+      <a href="/" class="hover:underline">Home</a>
+      <span>/</span>
+      <a href="/heights/" class="hover:underline">By Height</a>
+      <span>/</span>
+      <span style="color:var(--ink)">{page.heightFtIn} ({page.heightCm} cm)</span>
+    </nav>
+
+    <header class="grid grid-cols-1 lg:grid-cols-12 gap-8 border-b pb-8" style="border-color:var(--border)">
+      <div class="lg:col-span-7 space-y-4">
+        <span class="inline-block px-2.5 py-0.5 font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="background:var(--volt);color:var(--volt-ink)">
+          {page.kicker}
+        </span>
+        <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl leading-[0.9]" style="color:var(--ink)">{page.h1}</h1>
+        <p class="text-sm sm:text-base leading-relaxed" style="color:var(--charcoal)">{page.uniqueAnalysis}</p>
+        <div class="flex flex-wrap gap-2.5 pt-2">
+          <a href={`/calculator/?type=road&height=${page.heightCm}&inseam=${page.typicalInseamCm}`} class="ui-btn-primary inline-flex items-center justify-center h-12 px-6 text-xs sm:text-sm">
+            Customize {page.heightFtIn} Fit in Workbench →
+          </a>
+          <a href="/guides/between-two-bike-sizes/" class="ui-btn-secondary inline-flex items-center justify-center h-12 px-5 text-xs sm:text-sm">
+            Between Two Sizes?
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 p-6 border-l-4 studio-stage flex flex-col justify-between gap-4" style="border-left-color:var(--ink)">
+        <div class="space-y-2">
+          <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="color:var(--ink)">QUICK ANSWER</span>
+          <p class="text-sm font-medium leading-relaxed" style="color:var(--ink)">{page.quickAnswer}</p>
+        </div>
+        <div class="grid grid-cols-3 gap-2 font-mono-tech text-xs">
+          <div class="p-2.5 border" style="background:var(--surface);border-color:var(--border-soft)">
+            <div class="text-[10px]" style="color:var(--muted)">CRANKS</div>
+            <div class="font-bold">{page.crankLengthMm} mm</div>
+          </div>
+          <div class="p-2.5 border" style="background:var(--surface);border-color:var(--border-soft)">
+            <div class="text-[10px]" style="color:var(--muted)">STEM</div>
+            <div class="font-bold">{page.stemRangeMm}</div>
+          </div>
+          <div class="p-2.5 border" style="background:var(--surface);border-color:var(--border-soft)">
+            <div class="text-[10px]" style="color:var(--muted)">BAR WIDTH</div>
+            <div class="font-bold">{page.barWidthCm}</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- All 5 Bike Disciplines for This Height -->
+    <section class="space-y-4">
+      <h2 class="font-display text-3xl sm:text-4xl" style="color:var(--ink)">{page.heightFtIn} FRAME SIZE ACROSS EVERY BIKE TYPE</h2>
+      <div class="overflow-x-auto border" style="border-color:var(--border)">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr style="background:var(--ink);color:var(--bg)">
+              <th class="p-3.5 font-semibold">Bike Discipline</th>
+              <th class="p-3.5 font-semibold">Frame Size (cm / in)</th>
+              <th class="p-3.5 font-semibold">Letter</th>
+              <th class="p-3.5 font-semibold">LeMond Saddle</th>
+              <th class="p-3.5 font-semibold">Target Stack / Reach</th>
+              <th class="p-3.5 font-semibold">Blueprint</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--border-soft)">
+            {disciplineFits.map(({ spec, fit }) => (
+              <tr>
+                <td class="p-3.5 font-semibold">{spec.label}</td>
+                <td class="p-3.5 font-mono-tech font-bold">{fit.frameSizeCm} cm ({fit.frameSizeIn}")</td>
+                <td class="p-3.5 font-mono-tech">{fit.letterSize}</td>
+                <td class="p-3.5 font-mono-tech">{fit.lemondSaddleCm} cm</td>
+                <td class="p-3.5 font-mono-tech">{fit.targetStackMm} / {fit.targetReachMm} mm</td>
+                <td class="p-3.5">
+                  <a
+                    href={`/calculator/?type=${spec.id}&height=${page.heightCm}&inseam=${page.typicalInseamCm}`}
+                    class="font-mono-tech text-xs font-bold underline"
+                    style="color:var(--ink)"
+                  >
+                    Load →
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Brand-by-Brand Match for This Height -->
+    <section class="space-y-4">
+      <h2 class="font-display text-3xl sm:text-4xl" style="color:var(--ink)">BRAND SIZE MATCH FOR {page.heightFtIn} ({page.heightCm} CM)</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        {brandFits.map(({ chart, road, mtb }) => (
+          <div class="p-4 border studio-stage flex flex-col justify-between gap-3" style="border-color:var(--border-soft)">
+            <div class="space-y-1.5">
+              <div class="font-mono-tech text-[11px] font-bold uppercase" style="color:var(--muted)">{chart.name}</div>
+              <div class="text-sm font-bold" style="color:var(--ink)">Road: {road.brandMatch}</div>
+              <div class="text-xs font-mono-tech" style="color:var(--charcoal)">MTB: {mtb.brandMatch}</div>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t text-xs" style="border-color:var(--border-soft)">
+              <a href={`/brands/${chart.slug}/`} class="underline font-semibold" style="color:var(--ink)">Chart</a>
+              <a href={`/calculator/?type=road&height=${page.heightCm}&inseam=${page.typicalInseamCm}&brand=${chart.id}`} class="font-mono-tech font-bold underline" style="color:var(--ink)">Load →</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Inseam Sensitivity Breakdown + Cockpit Checklist + Who Should Skip -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 border-t pt-8" style="border-color:var(--border-soft)">
+      <div class="lg:col-span-7 space-y-5">
+        <h2 class="font-display text-3xl" style="color:var(--ink)">HOW INSEAM CHANGES YOUR {page.heightFtIn} FIT</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {inseamScenarios.map((sc) => (
+            <div class="p-4 border space-y-1.5" style="border-color:var(--border)">
+              <div class="font-mono-tech text-[10px] font-bold uppercase" style="color:var(--muted)">{sc.label} ({sc.inseamCm} cm)</div>
+              <div class="font-display text-3xl" style="color:var(--ink)">{sc.fit.frameSizeCm} CM</div>
+              <div class="font-mono-tech text-xs" style="color:var(--charcoal)">Saddle: {sc.fit.lemondSaddleCm} cm</div>
+              <div class="font-mono-tech text-xs" style="color:var(--muted)">Stack {sc.fit.targetStackMm} mm</div>
+              <a href={`/calculator/?type=road&height=${page.heightCm}&inseam=${sc.inseamCm}`} class="inline-block pt-1 font-mono-tech text-xs font-bold underline" style="color:var(--ink)">Test in Lab →</a>
+            </div>
+          ))}
+        </div>
+        <div class="p-4 border-l-4 studio-stage text-xs sm:text-sm leading-relaxed" style="border-left-color:var(--ink);color:var(--charcoal)">
+          <strong style="color:var(--ink)">Between-Sizes Rule:</strong> {page.betweenSizeTip}
+        </div>
+        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm" style="color:var(--charcoal)">
+          <li><strong>Crankarm Target:</strong> <code>{page.crankLengthMm} mm</code> for smooth cadence and open hip angle.</li>
+          <li><strong>Cockpit Setup:</strong> Pair a <code>{page.stemRangeMm}</code> stem with a <code>{page.barWidthCm}</code> drop handlebar.</li>
+          <li><strong>Formula Reference:</strong> LeMond saddle height = <code>{page.typicalInseamCm} × 0.883</code> cm along the seat tube.</li>
+        </ul>
+      </div>
+
+      <div class="lg:col-span-5 p-6 border-l-4 studio-stage space-y-3" style="border-left-color:var(--crimson)">
+        <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="color:var(--crimson)">WHO SHOULD SKIP / PRO BIKE FIT</span>
+        <h3 class="font-display text-3xl" style="color:var(--ink)">WHEN TO GET A PRO BIKE FIT</h3>
+        <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--charcoal)">{page.whoShouldSkip}</p>
+        <p class="text-xs pt-2" style="color:var(--muted)">
+          Formulas cross-checked against <a href="https://www.sheldonbrown.com/frame-sizing.html" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Sheldon Brown</a> and <a href="https://www.parktool.com/" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Park Tool</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- FAQs -->
+    <section class="border-t pt-8 space-y-4" style="border-color:var(--border-soft)">
+      <h2 class="font-display text-3xl" style="color:var(--ink)">{page.heightFtIn} BIKE SIZING FAQ</h2>
+      <div class="border-t" style="border-color:var(--border)">
+        {page.faqs.map((f) => (
+          <details class="disclosure-row py-4 group">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none text-sm sm:text-base font-semibold" style="color:var(--ink)">
+              <span>{f.q}</span>
+              <span class="font-mono-tech text-lg transition group-open:rotate-45">+</span>
+            </summary>
+            <p class="mt-2.5 text-sm leading-relaxed max-w-3xl" style="color:var(--muted)">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <!-- Other Heights -->
+    <section class="border-t pt-8 space-y-3" style="border-color:var(--border-soft)">
+      <h2 class="font-display text-2xl" style="color:var(--ink)">OTHER RIDER HEIGHT PROFILES</h2>
+      <div class="flex flex-wrap gap-2">
+        {siblingHeights.map((h) => (
+          <a href={`/heights/${h.slug}/`} class="filter-chip px-4 py-2 text-xs">{h.heightFtIn} ({h.heightCm} cm) →</a>
+        ))}
+      </div>
+    </section>
+
+    <AffiliateShowcase sourceTag={`height_${page.slug}`} />
+  </article>
+</BaseLayout>

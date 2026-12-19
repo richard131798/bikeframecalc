@@ -1,0 +1,130 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateShowcase from '../../components/AffiliateShowcase.astro';
+import { SITE } from '../../config/site';
+import { BRAND_GUIDE_PAGES, BRAND_CHARTS } from '../../data/brands-data';
+
+const brandHubFaqs = [
+  {
+    q: 'Which bike brand runs the largest in letter sizing?',
+    a: 'Canyon runs roughly one full letter size larger than US brands — a Canyon Medium (178–184 cm) corresponds to a 56 cm Trek or Specialized road frame.',
+  },
+  {
+    q: 'Which brands offer an M/L bridge size for 5\'10" riders?',
+    a: 'Both Trek (on MTB and Madone Gen 8) and Giant (across TCR, Defy, Revolt, and Trance) offer a dedicated M/L size covering 177–185 cm riders.',
+  },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: brandHubFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Brand Charts', item: `${SITE.url}/brands/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Bike Brand Size Charts: Trek, Specialized, Canyon"
+  description="Compare official road, gravel, and MTB bike size charts across Trek, Specialized, Giant, Canyon, and Cannondale with Stack & Reach conversion."
+  pageType="hub"
+  jsonLd={[faqLd, breadcrumbLd]}
+>
+  <section class="mx-auto max-w-[1440px] px-4 sm:px-8 py-10 sm:py-14 space-y-10">
+    <div class="space-y-3 border-b pb-6" style="border-color:var(--border)">
+      <span class="px-2.5 py-0.5 font-mono-tech text-[11px] font-bold uppercase tracking-wider inline-block" style="background:var(--volt);color:var(--volt-ink)">
+        5 MAJOR MANUFACTURERS
+      </span>
+      <h1 class="font-display text-5xl sm:text-7xl" style="color:var(--ink)">OFFICIAL BIKE BRAND SIZE CHARTS</h1>
+      <p class="text-sm sm:text-base max-w-2xl leading-relaxed" style="color:var(--charcoal)">
+        A Medium Canyon fits like a 56 cm Trek or a Giant M/L. Compare exact height, barefoot inseam, Stack, and Reach brackets across the five most popular bicycle brands before ordering online.
+      </p>
+    </div>
+
+    <!-- Cross-Brand Conversion Table -->
+    <div class="space-y-3">
+      <h2 class="font-display text-3xl sm:text-4xl" style="color:var(--ink)">CROSS-BRAND SIZE EQUIVALENCE TABLE (ROAD / GRAVEL)</h2>
+      <div class="overflow-x-auto border" style="border-color:var(--border)">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr style="background:var(--ink);color:var(--bg)">
+              <th class="p-3.5 font-semibold">Rider Height</th>
+              <th class="p-3.5 font-semibold">Trek</th>
+              <th class="p-3.5 font-semibold">Specialized</th>
+              <th class="p-3.5 font-semibold">Giant</th>
+              <th class="p-3.5 font-semibold">Canyon</th>
+              <th class="p-3.5 font-semibold">Cannondale</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--border-soft)">
+            <tr><td class="p-3.5 font-mono-tech">160–166 cm (5'3"–5'5")</td><td class="p-3.5 font-bold">50–52 cm</td><td class="p-3.5 font-bold">49–52 cm</td><td class="p-3.5 font-bold">XS / S</td><td class="p-3.5 font-bold">2XS</td><td class="p-3.5 font-bold">48–51 cm</td></tr>
+            <tr><td class="p-3.5 font-mono-tech">168–174 cm (5'6"–5'8.5")</td><td class="p-3.5 font-bold">52–54 cm</td><td class="p-3.5 font-bold">52–54 cm</td><td class="p-3.5 font-bold">S / M</td><td class="p-3.5 font-bold">XS / S</td><td class="p-3.5 font-bold">51–54 cm</td></tr>
+            <tr><td class="p-3.5 font-mono-tech">175–181 cm (5'9"–5'11.5")</td><td class="p-3.5 font-bold">54–56 cm</td><td class="p-3.5 font-bold">54–56 cm</td><td class="p-3.5 font-bold">M / M-L</td><td class="p-3.5 font-bold">S / M</td><td class="p-3.5 font-bold">54–56 cm</td></tr>
+            <tr><td class="p-3.5 font-mono-tech">182–188 cm (6'0"–6'2")</td><td class="p-3.5 font-bold">58 cm</td><td class="p-3.5 font-bold">58 cm</td><td class="p-3.5 font-bold">L</td><td class="p-3.5 font-bold">M / L</td><td class="p-3.5 font-bold">58 cm</td></tr>
+            <tr><td class="p-3.5 font-mono-tech">189–196 cm (6'2.5"–6'5")</td><td class="p-3.5 font-bold">60–62 cm</td><td class="p-3.5 font-bold">61 cm</td><td class="p-3.5 font-bold">XL</td><td class="p-3.5 font-bold">XL</td><td class="p-3.5 font-bold">61 cm</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {BRAND_GUIDE_PAGES.map((b) => (
+        <article class="p-6 border flex flex-col justify-between gap-5 studio-stage" style="border-color:var(--border-soft)">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 font-mono-tech text-[11px] font-bold uppercase" style="background:var(--ink);color:var(--bg)">{b.name}</span>
+              <span class="font-mono-tech text-[11px]" style="color:var(--muted)">{BRAND_CHARTS[b.brandId].rows.length} size tiers</span>
+            </div>
+            <h2 class="font-display text-3xl" style="color:var(--ink)">{b.h1}</h2>
+            <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--charcoal)">{b.quickAnswer}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 pt-3 border-t" style="border-color:var(--border-soft)">
+            <a href={`/brands/${b.slug}/`} class="ui-btn-primary inline-flex items-center justify-center h-10 px-5 text-xs">
+              View {b.name} Chart →
+            </a>
+            <a href={`/calculator/?brand=${b.brandId}`} class="ui-btn-secondary inline-flex items-center justify-center h-10 px-4 text-xs">
+              Match in Calculator
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="p-5 border studio-stage space-y-2">
+      <h2 class="font-display text-2xl" style="color:var(--ink)">KEY TAKEAWAYS BEFORE ORDERING ONLINE</h2>
+      <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm" style="color:var(--charcoal)">
+        <li>Always compare <code>Stack (mm)</code> and <code>Reach (mm)</code> across models — an endurance frame and race frame with the same 56 cm label differ by 25–30 mm in bar height.</li>
+        <li>Canyon's German PPS sizing shifts one letter step larger than Trek, Giant, and Specialized.</li>
+        <li>Specialized MTB S-Sizing (S1–S6) lets riders pick wheelbase length by riding style rather than height alone.</li>
+      </ul>
+    </div>
+
+    <div class="border-t pt-6 space-y-3" style="border-color:var(--border-soft)">
+      <h2 class="font-display text-3xl" style="color:var(--ink)">BRAND SIZING FAQ</h2>
+      <div class="border-t" style="border-color:var(--border)">
+        {brandHubFaqs.map((f) => (
+          <details class="disclosure-row py-4 group">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none text-sm font-semibold" style="color:var(--ink)">
+              <span>{f.q}</span>
+              <span class="font-mono-tech text-lg transition group-open:rotate-45">+</span>
+            </summary>
+            <p class="mt-2 text-sm leading-relaxed max-w-3xl" style="color:var(--muted)">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+
+    <AffiliateShowcase sourceTag="brands_hub_gear" />
+  </section>
+</BaseLayout>

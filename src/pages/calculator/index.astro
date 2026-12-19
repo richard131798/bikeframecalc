@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BikeFitWorkbench from '../../components/BikeFitWorkbench.astro';
+import AffiliateShowcase from '../../components/AffiliateShowcase.astro';
+import { SITE } from '../../config/site';
+
+const calcFaqs = [
+  {
+    q: 'How do I switch between centimeters and feet/inches in the calculator?',
+    a: 'Click the Metric (cm / mm) or Imperial (ft / in) pill at the top right of the workbench. All frame sizes, LeMond saddle heights, and standover clearances convert immediately.',
+  },
+  {
+    q: 'Can I save or share my exact bicycle fit configuration?',
+    a: 'Yes — click Copy Link to copy a URL containing your exact discipline, height, inseam, posture, and brand parameters, or click PNG Fit Card to download a 1200×630 summary card.',
+  },
+];
+
+const webAppLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: `${SITE.name} Interactive Frame Geometry Calculator`,
+  url: `${SITE.url}/calculator/`,
+  applicationCategory: 'SportsApplication',
+  operatingSystem: 'Any (Browser)',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: calcFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Calculator', item: `${SITE.url}/calculator/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Interactive Bike Frame Size & Geometry Calculator"
+  description="Full-screen bike frame size calculator with live SVG blueprint, metric/imperial switch, LeMond 0.883× saddle height, Stack/Reach, and brand size matching."
+  pageType="tool"
+  jsonLd={[webAppLd, faqLd, breadcrumbLd]}
+>
+  <section class="mx-auto max-w-[1440px] px-4 sm:px-8 pt-6 pb-2">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <span class="px-2.5 py-0.5 font-mono-tech text-[11px] font-bold uppercase tracking-wider inline-block" style="background:var(--volt);color:var(--volt-ink)">
+          FULL-SCREEN GEOMETRY WORKBENCH
+        </span>
+        <h1 class="font-display text-4xl sm:text-6xl mt-1.5" style="color:var(--ink)">
+          INTERACTIVE BIKE FRAME SIZE CALCULATOR
+        </h1>
+      </div>
+      <a href="/guides/how-to-measure-bike-inseam/" class="text-xs font-semibold underline shrink-0" style="color:var(--ink)">
+        Need your barefoot inseam? 60s Wall Guide →
+      </a>
+    </div>
+  </section>
+
+  <BikeFitWorkbench compactHeader={true} />
+
+  <!-- Quick Formula Reference Table & Setup Checklist -->
+  <section class="mx-auto max-w-[1440px] px-4 sm:px-8 py-10 border-t space-y-6" style="border-color:var(--border-soft)">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-7 space-y-4">
+        <h2 class="font-display text-3xl sm:text-4xl" style="color:var(--ink)">DISCIPLINE MULTIPLIERS &amp; S/R TARGETS</h2>
+        <div class="overflow-x-auto border" style="border-color:var(--border)">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead>
+              <tr style="background:var(--surface-alt);border-bottom:1px solid var(--border)">
+                <th class="p-3 font-bold">Discipline</th>
+                <th class="p-3 font-bold">Inseam Formula</th>
+                <th class="p-3 font-bold">Target S/R</th>
+                <th class="p-3 font-bold">Standover Min</th>
+                <th class="p-3 font-bold">Wheel Spec</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y" style="border-color:var(--border-soft)">
+              <tr><td class="p-3 font-semibold">Road Bike</td><td class="p-3 font-mono-tech">Inseam × 0.665 cm</td><td class="p-3 font-mono-tech">1.41 – 1.55</td><td class="p-3 font-mono-tech">2.5 – 5.0 cm</td><td class="p-3">700c × 28mm</td></tr>
+              <tr><td class="p-3 font-semibold">Gravel Bike</td><td class="p-3 font-mono-tech">Inseam × 0.652 cm</td><td class="p-3 font-mono-tech">1.48 – 1.60</td><td class="p-3 font-mono-tech">3.5 – 6.5 cm</td><td class="p-3">700c × 42mm</td></tr>
+              <tr><td class="p-3 font-semibold">Mountain (MTB)</td><td class="p-3 font-mono-tech">Inseam × 0.575 cm</td><td class="p-3 font-mono-tech">1.38 – 1.50</td><td class="p-3 font-mono-tech">5.5 – 10.5 cm</td><td class="p-3">29" × 2.35"</td></tr>
+              <tr><td class="p-3 font-semibold">Hybrid / City</td><td class="p-3 font-mono-tech">Inseam × 0.625 cm</td><td class="p-3 font-mono-tech">1.56 – 1.68</td><td class="p-3 font-mono-tech">4.0 – 7.5 cm</td><td class="p-3">700c × 38mm</td></tr>
+              <tr><td class="p-3 font-semibold">Time Trial / Tri</td><td class="p-3 font-mono-tech">Inseam × 0.650 cm</td><td class="p-3 font-mono-tech">1.26 – 1.38</td><td class="p-3 font-mono-tech">2.0 – 4.5 cm</td><td class="p-3">700c × 25mm</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm" style="color:var(--charcoal)">
+          <li><strong>LeMond Saddle Height:</strong> 0.883 × barefoot inseam (bottom bracket center to saddle top).</li>
+          <li><strong>Hamley Check:</strong> 1.09 × barefoot inseam from pedal axle at bottom dead center minus crank length (165–175 mm).</li>
+          <li><strong>Embed Anywhere:</strong> Append <code>?embed=1</code> to any calculator URL to embed a clean iframe widget on cycling blogs or shop sites.</li>
+        </ul>
+      </div>
+
+      <div class="lg:col-span-5 p-6 studio-stage border-l-4 space-y-3" style="border-left-color:var(--crimson)">
+        <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="color:var(--crimson)">WHO SHOULD SKIP ONLINE FORMULAS</span>
+        <h3 class="font-display text-2xl sm:text-3xl" style="color:var(--ink)">WHEN TO GET A PRO BIKE FIT</h3>
+        <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--charcoal)">
+          Online geometry calculators establish an accurate starting frame and saddle baseline, but book a dynamic in-person bike fit if you have persistent knee/back pain, race aero Time Trials, have a &gt;6 mm leg-length discrepancy, or are ordering a $4,000+ one-piece carbon cockpit.
+        </p>
+        <div class="pt-2 flex flex-wrap gap-2">
+          <a href="/brands/" class="filter-chip px-3.5 py-1.5 text-xs">Compare Brand Charts →</a>
+          <a href="/guides/between-two-bike-sizes/" class="filter-chip px-3.5 py-1.5 text-xs">Between Two Sizes? →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Calculator FAQ -->
+  <section class="mx-auto max-w-[1440px] px-4 sm:px-8 pb-10 space-y-3">
+    <h2 class="font-display text-3xl" style="color:var(--ink)">CALCULATOR FAQ</h2>
+    <div class="border-t" style="border-color:var(--border)">
+      {calcFaqs.map((f) => (
+        <details class="disclosure-row py-4 group">
+          <summary class="flex items-center justify-between gap-4 cursor-pointer list-none text-sm font-semibold" style="color:var(--ink)">
+            <span>{f.q}</span>
+            <span class="font-mono-tech text-lg transition group-open:rotate-45">+</span>
+          </summary>
+          <p class="mt-2 text-sm leading-relaxed max-w-3xl" style="color:var(--muted)">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-[1440px] px-4 sm:px-8 pb-12">
+    <AffiliateShowcase sourceTag="calculator_gear_showcase" />
+  </div>
+</BaseLayout>

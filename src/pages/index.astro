@@ -1,0 +1,243 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BikeFitWorkbench from '../components/BikeFitWorkbench.astro';
+import AffiliateShowcase from '../components/AffiliateShowcase.astro';
+import { SITE } from '../config/site';
+import { BIKE_TYPE_PAGES } from '../data/types-data';
+import { BRAND_GUIDE_PAGES } from '../data/brands-data';
+import { HEIGHT_PROFILE_PAGES } from '../data/heights-data';
+import { FIT_GUIDE_PAGES } from '../data/guides-data';
+
+const webAppLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: `${SITE.name} — Bike Frame Size Calculator`,
+  url: `${SITE.url}/`,
+  applicationCategory: 'SportsApplication',
+  operatingSystem: 'Any (Browser)',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description: SITE.description,
+};
+
+const homeFaqs = [
+  {
+    q: 'How accurate is an online bike frame size calculator?',
+    a: 'Using barefoot cycling inseam (PBH) plus standing height and riding posture matches 85%–90% of cyclists to the exact frame size and within ±5 mm of optimal saddle height (LeMond 0.883×). Always verify Stack, Reach, and standover clearance against the manufacturer chart.',
+  },
+  {
+    q: 'Should I use my jeans inseam or barefoot cycling inseam?',
+    a: 'Always measure barefoot cycling inseam (Pubic Bone Height) with a hardcover book pressed firmly upward against a wall. Trouser inseam runs 4–6 cm shorter and under-sizes bike frames by two full steps.',
+  },
+  {
+    q: 'What is the difference between cm, inches, and S/M/L bike sizes?',
+    a: 'Road and gravel frames are traditionally labeled in centimeters (47–62 cm), mountain and hybrid bikes in inches (14"–22"), and modern sloping frames in letter sizes (XS–XXL). Our calculator converts all three formats simultaneously.',
+  },
+  {
+    q: 'Why does Canyon recommend a smaller letter size than Trek or Giant?',
+    a: 'Canyon uses a German PPS scale (2XS–2XL) that runs roughly one letter size larger than US brands — a Canyon Medium matches a standard 56 cm road frame (178–184 cm).',
+  },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: homeFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` }],
+};
+---
+
+<BaseLayout
+  title="Bike Frame Size Calculator (cm, in & SVG Blueprint)"
+  description="Calculate exact road, gravel, MTB, and hybrid bike frame sizes in cm or inches with live SVG frame geometry, LeMond 0.883× saddle height, and 5 brand charts."
+  pageType="home"
+  jsonLd={[webAppLd, faqLd, breadcrumbLd]}
+>
+  <!-- Nike Editorial Campaign Hero Band -->
+  <section class="border-b" style="background:var(--bg);border-color:var(--border-soft)">
+    <div class="mx-auto max-w-[1440px] px-4 sm:px-8 pt-8 sm:pt-12 pb-6 sm:pb-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+        <div class="lg:col-span-8 space-y-3">
+          <div class="inline-flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="background:var(--ink);color:var(--bg)">
+              FREE GEOMETRY LAB
+            </span>
+            <span class="font-mono-tech text-[11px] uppercase tracking-wider" style="color:var(--muted)">
+              ROAD · GRAVEL · MTB · HYBRID · TIME TRIAL
+            </span>
+          </div>
+          <h1 class="font-display text-6xl sm:text-7xl lg:text-[88px] leading-[0.88] tracking-tight" style="color:var(--ink)">
+            BIKE FRAME SIZE CALCULATOR
+          </h1>
+          <p class="text-sm sm:text-base max-w-2xl leading-relaxed" style="color:var(--charcoal)">
+            Enter your height and barefoot inseam in <strong>cm or ft/in</strong> to compute exact frame size, <strong>LeMond 0.883× saddle height</strong>, target <strong>Stack &amp; Reach</strong>, standover clearance, and live matches across Trek, Specialized, Giant, Canyon, and Cannondale.
+          </p>
+        </div>
+        <div class="lg:col-span-4 flex flex-wrap lg:justify-end gap-2.5">
+          <a href="#workbench" class="ui-btn-primary inline-flex items-center justify-center h-12 px-7 text-sm">
+            Launch Geometry Lab ↓
+          </a>
+          <a href="/guides/how-to-measure-bike-inseam/" class="ui-btn-secondary inline-flex items-center justify-center h-12 px-6 text-sm">
+            Measure Inseam
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Rider Preset Pills -->
+      <div class="mt-6 pt-5 border-t flex flex-wrap items-center gap-2" style="border-color:var(--border-soft)">
+        <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider mr-1" style="color:var(--muted)">Quick Presets:</span>
+        <a href="/calculator/?type=road&height=163&inseam=75&posture=balanced&brand=trek" class="filter-chip px-3.5 py-1.5 text-xs">5'4" Road (50 cm)</a>
+        <a href="/calculator/?type=road&height=178&inseam=82&posture=balanced&brand=specialized" class="filter-chip px-3.5 py-1.5 text-xs">5'10" Road (54–56 cm)</a>
+        <a href="/calculator/?type=mtb&height=183&inseam=86&posture=balanced&brand=trek" class="filter-chip px-3.5 py-1.5 text-xs">6'0" MTB (19" / L)</a>
+        <a href="/calculator/?type=gravel&height=173&inseam=80&posture=upright&brand=canyon" class="filter-chip px-3.5 py-1.5 text-xs">5'8" Gravel (Canyon S)</a>
+        <a href="/calculator/?type=hybrid&height=168&inseam=77&posture=upright&brand=giant" class="filter-chip px-3.5 py-1.5 text-xs">5'6" Hybrid (S)</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Primary Interactive Geometry Workbench -->
+  <BikeFitWorkbench compactHeader={true} />
+
+  <!-- Shop-by-Discipline Tile Strip (Nike flat 0px studio cards) -->
+  <section class="mx-auto max-w-[1440px] px-4 sm:px-8 py-12 border-t space-y-6" style="border-color:var(--border-soft)" data-track-sec="disciplines_hub">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="color:var(--muted)">BY DISCIPLINE</span>
+        <h2 class="font-display text-4xl sm:text-5xl mt-1" style="color:var(--ink)">FRAME SIZE CHARTS BY BIKE TYPE</h2>
+      </div>
+      <a href="/types/" class="text-sm font-semibold underline" style="color:var(--ink)">View All Bike Types →</a>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      {BIKE_TYPE_PAGES.map((t) => (
+        <a href={`/types/${t.slug}/`} class="group flex flex-col justify-between p-5 border studio-stage transition hover:border-current" style="border-color:var(--border-soft)">
+          <div class="space-y-2">
+            <span class="font-mono-tech text-[10px] font-bold uppercase tracking-wider" style="color:var(--muted)">{t.kicker.split('·')[0]}</span>
+            <h3 class="text-base font-bold leading-snug" style="color:var(--ink)">{t.title.replace(' & Chart', '').replace(' Calculator', '')}</h3>
+            <p class="text-xs leading-relaxed line-clamp-3" style="color:var(--muted)">{t.quickAnswer}</p>
+          </div>
+          <div class="pt-4 mt-4 border-t font-mono-tech text-xs font-bold flex items-center justify-between" style="border-color:var(--border-soft);color:var(--ink)">
+            <span>Open Chart</span>
+            <span>→</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Brand Size Chart Matrix -->
+  <section class="mx-auto max-w-[1440px] px-4 sm:px-8 py-12 border-t space-y-6" style="border-color:var(--border-soft)" data-track-sec="brands_hub">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="color:var(--muted)">MANUFACTURER SPECS</span>
+        <h2 class="font-display text-4xl sm:text-5xl mt-1" style="color:var(--ink)">OFFICIAL BRAND SIZE CHARTS</h2>
+      </div>
+      <a href="/brands/" class="text-sm font-semibold underline" style="color:var(--ink)">Compare All 5 Brands →</a>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      {BRAND_GUIDE_PAGES.map((b) => (
+        <a href={`/brands/${b.slug}/`} class="flex flex-col justify-between p-5 border transition hover:border-current" style="background:var(--surface);border-color:var(--border)">
+          <div class="space-y-2">
+            <span class="inline-block px-2 py-0.5 font-mono-tech text-[10px] font-bold uppercase" style="background:var(--ink);color:var(--bg)">{b.name}</span>
+            <h3 class="text-base font-bold" style="color:var(--ink)">{b.name} Size Chart</h3>
+            <p class="text-xs leading-relaxed line-clamp-3" style="color:var(--muted)">{b.quickAnswer}</p>
+          </div>
+          <div class="pt-4 mt-4 border-t font-mono-tech text-xs font-bold" style="border-color:var(--border-soft);color:var(--ink)">
+            View {b.name} Table →
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Height Quick-Jump Grid -->
+  <section class="mx-auto max-w-[1440px] px-4 sm:px-8 py-12 border-t space-y-6" style="border-color:var(--border-soft)" data-track-sec="heights_hub">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="color:var(--muted)">INSTANT LOOKUP</span>
+        <h2 class="font-display text-4xl sm:text-5xl mt-1" style="color:var(--ink)">BIKE SIZE BY RIDER HEIGHT</h2>
+      </div>
+      <a href="/heights/" class="text-sm font-semibold underline" style="color:var(--ink)">All Height Charts →</a>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      {HEIGHT_PROFILE_PAGES.map((h) => (
+        <a href={`/heights/${h.slug}/`} class="p-4 border studio-stage flex flex-col justify-between gap-2 hover:border-current transition" style="border-color:var(--border-soft)">
+          <div>
+            <div class="font-display text-3xl" style="color:var(--ink)">{h.heightFtIn}</div>
+            <div class="font-mono-tech text-xs" style="color:var(--muted)">{h.heightCm} cm · {h.typicalInseamCm} cm inseam</div>
+          </div>
+          <div class="font-mono-tech text-[11px] font-bold underline" style="color:var(--ink)">View Sizes →</div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- E-E-A-T Formula Transparency & Who Should Skip Block -->
+  <section class="mx-auto max-w-[1440px] px-4 sm:px-8 py-12 border-t" style="border-color:var(--border-soft)" data-track-sec="eeat_methodology">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-7 space-y-4">
+        <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="color:var(--muted)">TRANSPARENT BIOMECHANICS</span>
+        <h2 class="font-display text-4xl sm:text-5xl" style="color:var(--ink)">THE FORMULAS BEHIND OUR FIT LAB</h2>
+        <p class="text-sm leading-relaxed" style="color:var(--charcoal)">
+          Every calculation runs transparently in your browser using established cycling biomechanics rather than opaque black-box estimates:
+        </p>
+        <ul class="space-y-2.5 text-sm" style="color:var(--charcoal)">
+          <li><strong>Classic Road Frame (cm):</strong> Barefoot Inseam × 0.665 (blended with torso normalization for extreme limb ratios).</li>
+          <li><strong>LeMond Saddle Height:</strong> Barefoot Inseam × 0.883 from bottom bracket center to saddle top, cross-checked against <strong>Hamley 1.09×</strong> pedal-axle-to-saddle minus crank length.</li>
+          <li><strong>Stack &amp; Reach Targeting:</strong> Derived from barefoot inseam and posture S/R ratio (1.32 Time Trial · 1.41–1.48 Road · 1.54 Gravel · 1.62 Hybrid).</li>
+        </ul>
+        <p class="text-xs leading-relaxed pt-2" style="color:var(--muted)">
+          Cross-referenced with <a href="https://www.sheldonbrown.com/frame-sizing.html" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Sheldon Brown Frame Sizing</a>, <a href="https://www.parktool.com/" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Park Tool Repair &amp; Fit References</a>, and official <a href="https://www.trekbikes.com/us/en_US/size-fit-guide/" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Trek</a> &amp; <a href="https://www.specialized.com/us/en/bike-sizing/app" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Specialized</a> sizing tables.
+        </p>
+        <div class="flex flex-wrap gap-2 pt-2">
+          {FIT_GUIDE_PAGES.map((g) => (
+            <a href={`/guides/${g.slug}/`} class="filter-chip px-3.5 py-1.5 text-xs">{g.title} →</a>
+          ))}
+        </div>
+      </div>
+
+      <!-- Explicit Who Should Skip / Pro Bike Fit Warning -->
+      <div class="lg:col-span-5 p-6 border-l-4 studio-stage space-y-3" style="border-left-color:var(--crimson)">
+        <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="color:var(--crimson)">WHO SHOULD SKIP ONLINE FORMULAS</span>
+        <h3 class="font-display text-3xl" style="color:var(--ink)">WHEN TO BOOK A PRO BIKE FIT</h3>
+        <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--charcoal)">
+          Static calculators dial in 85%–90% of riders, but book an in-person 3D Retul, Guru, or physical-therapist bike fit instead of guessing online if any of these apply:
+        </p>
+        <ul class="space-y-2 text-xs sm:text-sm list-disc pl-5" style="color:var(--charcoal)">
+          <li><strong>Persistent Pain:</strong> Front/back knee pain, hot-foot numbness, or ulnar hand tingling after 45+ minutes.</li>
+          <li><strong>Aero TT / Triathlon Racing:</strong> Armpad stack, elbow width, and hip-angle opening require live video capture.</li>
+          <li><strong>Extreme Limb Ratios or Asymmetry:</strong> Structural leg-length discrepancy (&gt;6 mm) or scoliosis.</li>
+          <li><strong>One-Piece Carbon Cockpits:</strong> High-end aero bikes ($4,000+) where swapping stem length costs $400+.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Affiliate Gear Showcase -->
+  <div class="mx-auto max-w-[1440px] px-4 sm:px-8 pb-12">
+    <AffiliateShowcase sourceTag="home_gear_showcase" />
+  </div>
+
+  <!-- Nike Hairline FAQ Disclosure Rows -->
+  <section class="mx-auto max-w-[1440px] px-4 sm:px-8 py-12 border-t space-y-4" style="border-color:var(--border-soft)" data-track-sec="home_faq">
+    <h2 class="font-display text-4xl" style="color:var(--ink)">FREQUENTLY ASKED SIZING QUESTIONS</h2>
+    <div class="border-t" style="border-color:var(--border)">
+      {homeFaqs.map((faq) => (
+        <details class="disclosure-row py-5 group">
+          <summary class="flex items-center justify-between gap-4 cursor-pointer list-none text-sm sm:text-base font-semibold" style="color:var(--ink)">
+            <span>{faq.q}</span>
+            <span class="font-mono-tech text-lg transition group-open:rotate-45">+</span>
+          </summary>
+          <p class="mt-3 text-sm leading-relaxed max-w-3xl" style="color:var(--muted)">{faq.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

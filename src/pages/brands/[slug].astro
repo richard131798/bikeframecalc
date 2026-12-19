@@ -1,0 +1,199 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateShowcase from '../../components/AffiliateShowcase.astro';
+import { SITE } from '../../config/site';
+import { BRAND_GUIDE_PAGES, BRAND_CHARTS, type BrandGuidePage } from '../../data/brands-data';
+
+export function getStaticPaths() {
+  return BRAND_GUIDE_PAGES.map((page) => ({
+    params: { slug: page.slug },
+    props: { page },
+  }));
+}
+
+const { page } = Astro.props as { page: BrandGuidePage };
+const chart = BRAND_CHARTS[page.brandId];
+const siblingBrands = BRAND_GUIDE_PAGES.filter((b) => b.slug !== page.slug);
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: page.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Brand Charts', item: `${SITE.url}/brands/` },
+    { '@type': 'ListItem', position: 3, name: `${page.name} Size Chart`, item: `${SITE.url}/brands/${page.slug}/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={page.title}
+  description={page.metaDescription}
+  pageType="brand_detail"
+  jsonLd={[faqLd, breadcrumbLd]}
+>
+  <article class="mx-auto max-w-[1440px] px-4 sm:px-8 py-8 sm:py-12 space-y-10">
+    <nav aria-label="Breadcrumb" class="font-mono-tech text-xs flex items-center gap-2" style="color:var(--muted)">
+      <a href="/" class="hover:underline">Home</a>
+      <span>/</span>
+      <a href="/brands/" class="hover:underline">Brand Charts</a>
+      <span>/</span>
+      <span style="color:var(--ink)">{page.name} Size Chart</span>
+    </nav>
+
+    <header class="grid grid-cols-1 lg:grid-cols-12 gap-8 border-b pb-8" style="border-color:var(--border)">
+      <div class="lg:col-span-7 space-y-4">
+        <span class="inline-block px-2.5 py-0.5 font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="background:var(--volt);color:var(--volt-ink)">
+          {page.kicker}
+        </span>
+        <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl leading-[0.9]" style="color:var(--ink)">{page.h1}</h1>
+        <p class="text-sm sm:text-base leading-relaxed" style="color:var(--charcoal)">{page.uniqueOverview}</p>
+        <div class="flex flex-wrap gap-2.5 pt-2">
+          <a href={`/calculator/?brand=${page.brandId}&height=178&inseam=82`} class="ui-btn-primary inline-flex items-center justify-center h-12 px-6 text-xs sm:text-sm">
+            Match My {page.name} Size Live →
+          </a>
+          <a href={chart.officialUrl} target="_blank" rel="noopener noreferrer" class="ui-btn-secondary inline-flex items-center justify-center h-12 px-5 text-xs sm:text-sm">
+            Official {page.name} Guide ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 p-6 border-l-4 studio-stage flex flex-col justify-between gap-4" style="border-left-color:var(--ink)">
+        <div class="space-y-2">
+          <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="color:var(--ink)">QUICK SUMMARY</span>
+          <p class="text-sm font-medium leading-relaxed" style="color:var(--ink)">{page.quickAnswer}</p>
+        </div>
+        <div class="p-3 border text-xs leading-relaxed" style="background:var(--surface);border-color:var(--border-soft);color:var(--muted)">
+          <strong style="color:var(--ink)">Fit Bias:</strong> {chart.fitBias}
+        </div>
+      </div>
+    </header>
+
+    <!-- Brand Size Table -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <h2 class="font-display text-3xl sm:text-4xl" style="color:var(--ink)">{page.name.toUpperCase()} ROAD &amp; MTB SIZE CHART</h2>
+        <span class="font-mono-tech text-xs" style="color:var(--muted)">Click Load to test in SVG Blueprint</span>
+      </div>
+      <div class="overflow-x-auto border" style="border-color:var(--border)">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr style="background:var(--ink);color:var(--bg)">
+              <th class="p-3.5 font-semibold">Size Tier</th>
+              <th class="p-3.5 font-semibold">Road / Gravel</th>
+              <th class="p-3.5 font-semibold">MTB Size</th>
+              <th class="p-3.5 font-semibold">Height Range</th>
+              <th class="p-3.5 font-semibold">Inseam Range</th>
+              <th class="p-3.5 font-semibold">Typical Stack</th>
+              <th class="p-3.5 font-semibold">Typical Reach</th>
+              <th class="p-3.5 font-semibold">Workbench</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--border-soft)">
+            {chart.rows.map((r) => {
+              const midH = Math.round((r.minHeightCm + r.maxHeightCm) / 2);
+              const midI = Math.round((r.minInseamCm + r.maxInseamCm) / 2);
+              return (
+                <tr>
+                  <td class="p-3.5 font-mono-tech font-bold">{r.label}</td>
+                  <td class="p-3.5 font-semibold">{r.roadSize}</td>
+                  <td class="p-3.5">{r.mtbSize}</td>
+                  <td class="p-3.5 font-mono-tech">{r.minHeightCm} – {r.maxHeightCm} cm</td>
+                  <td class="p-3.5 font-mono-tech">{r.minInseamCm} – {r.maxInseamCm} cm</td>
+                  <td class="p-3.5 font-mono-tech">{r.typicalStackMm} mm</td>
+                  <td class="p-3.5 font-mono-tech">{r.typicalReachMm} mm</td>
+                  <td class="p-3.5">
+                    <a
+                      href={`/calculator/?brand=${page.brandId}&height=${midH}&inseam=${midI}`}
+                      class="font-mono-tech text-xs font-bold underline"
+                      style="color:var(--ink)"
+                    >
+                      Load →
+                    </a>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Popular Model Geometry Comparison -->
+    <section class="space-y-4">
+      <h2 class="font-display text-3xl sm:text-4xl" style="color:var(--ink)">POPULAR {page.name.toUpperCase()} MODELS COMPARED</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {page.popularModels.map((m) => (
+          <div class="p-5 border studio-stage space-y-2" style="border-color:var(--border-soft)">
+            <span class="font-mono-tech text-[10px] font-bold uppercase tracking-wider" style="color:var(--muted)">{m.category}</span>
+            <h3 class="text-base font-bold" style="color:var(--ink)">{m.model}</h3>
+            <p class="text-xs leading-relaxed" style="color:var(--charcoal)">{m.geometryNote}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Quirks + Between Sizes + Who Should Skip -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 border-t pt-8" style="border-color:var(--border-soft)">
+      <div class="lg:col-span-7 space-y-5">
+        <div class="space-y-2">
+          <h2 class="font-display text-3xl" style="color:var(--ink)">{page.name.toUpperCase()} SIZING QUIRKS TO KNOW</h2>
+          <ul class="list-disc pl-5 space-y-2 text-xs sm:text-sm leading-relaxed" style="color:var(--charcoal)">
+            {page.sizingQuirks.map((q) => <li>{q}</li>)}
+          </ul>
+        </div>
+        <div class="p-5 border-l-4 studio-stage space-y-1.5" style="border-left-color:var(--ink)">
+          <div class="font-mono-tech text-[11px] font-bold uppercase" style="color:var(--ink)">BETWEEN TWO {page.name.toUpperCase()} SIZES?</div>
+          <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--charcoal)">{page.betweenSizesAdvice}</p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 p-6 border-l-4 studio-stage space-y-3" style="border-left-color:var(--crimson)">
+        <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="color:var(--crimson)">WHO SHOULD SKIP / PRO BIKE FIT</span>
+        <h3 class="font-display text-3xl" style="color:var(--ink)">WHEN TO BOOK A PRO FIT</h3>
+        <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--charcoal)">{page.whoShouldSkip}</p>
+        <p class="text-xs pt-2" style="color:var(--muted)">
+          Reference: <a href={chart.officialUrl} target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Official {page.name} Sizing Guide</a> · <a href="https://www.parktool.com/" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Park Tool</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- FAQs -->
+    <section class="border-t pt-8 space-y-4" style="border-color:var(--border-soft)">
+      <h2 class="font-display text-3xl" style="color:var(--ink)">{page.name.toUpperCase()} SIZING FAQ</h2>
+      <div class="border-t" style="border-color:var(--border)">
+        {page.faqs.map((f) => (
+          <details class="disclosure-row py-4 group">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none text-sm sm:text-base font-semibold" style="color:var(--ink)">
+              <span>{f.q}</span>
+              <span class="font-mono-tech text-lg transition group-open:rotate-45">+</span>
+            </summary>
+            <p class="mt-2.5 text-sm leading-relaxed max-w-3xl" style="color:var(--muted)">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <!-- Sibling Brands -->
+    <section class="border-t pt-8 space-y-3" style="border-color:var(--border-soft)">
+      <h2 class="font-display text-2xl" style="color:var(--ink)">COMPARE OTHER BRAND CHARTS</h2>
+      <div class="flex flex-wrap gap-2">
+        {siblingBrands.map((b) => (
+          <a href={`/brands/${b.slug}/`} class="filter-chip px-4 py-2 text-xs">{b.name} Size Chart →</a>
+        ))}
+      </div>
+    </section>
+
+    <AffiliateShowcase sourceTag={`brand_${page.brandId}`} />
+  </article>
+</BaseLayout>

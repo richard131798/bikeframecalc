@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const aboutLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `About ${SITE.name}`,
+  url: `${SITE.url}/about/`,
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: `${SITE.url}/og-cover.png`,
+    email: SITE.email,
+    description: SITE.description,
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE.url}/about/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={`About & Methodology | ${SITE.name}`}
+  description="How BikeFrameCalc calculates bike frame sizes, LeMond 0.883× saddle height, Stack & Reach, and brand charts — plus when to get a pro bike fit."
+  jsonLd={[aboutLd, breadcrumbLd]}
+>
+  <article class="mx-auto max-w-4xl px-4 sm:px-8 py-12 space-y-8">
+    <header class="space-y-3 border-b pb-6" style="border-color:var(--border)">
+      <span class="px-2.5 py-0.5 font-mono-tech text-[11px] font-bold uppercase tracking-wider inline-block" style="background:var(--volt);color:var(--volt-ink)">
+        METHODOLOGY &amp; E-E-A-T
+      </span>
+      <h1 class="font-display text-5xl sm:text-6xl" style="color:var(--ink)">ABOUT BIKEFRAMECALC</h1>
+      <p class="text-sm sm:text-base leading-relaxed" style="color:var(--charcoal)">
+        {SITE.name} is an independent, browser-local bicycle geometry and sizing lab built for cyclists who want transparent millimeter math — not generic height-only tables or hidden paywalls.
+      </p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-3xl" style="color:var(--ink)">TRANSPARENT BIOMECHANICAL FORMULAS</h2>
+      <p class="text-sm leading-relaxed" style="color:var(--charcoal)">
+        Every calculation runs locally in your browser using established cycling fit equations:
+      </p>
+      <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed" style="color:var(--charcoal)">
+        <li><strong>Frame Sizing Multipliers:</strong> Barefoot cycling inseam (Pubic Bone Height) multiplied by discipline-specific factors (0.665 Road, 0.652 Gravel, 0.575 MTB, 0.625 Hybrid, 0.650 TT) normalized for torso proportion.</li>
+        <li><strong>LeMond &amp; Hamley Saddle Height:</strong> LeMond 0.883× inseam (bottom bracket center to saddle top) cross-checked against Hamley 1.09× inseam minus crank length.</li>
+        <li><strong>Stack &amp; Reach Targeting:</strong> Derived from barefoot inseam, discipline wheel geometry, and posture Stack-to-Reach ratio, then matched against published manufacturer tables from <a href="https://www.trekbikes.com/us/en_US/size-fit-guide/" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Trek</a>, <a href="https://www.specialized.com/us/en/bike-sizing/app" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Specialized</a>, <a href="https://www.giant-bicycles.com/global/campaigns/compact-road-design" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Giant</a>, <a href="https://www.canyon.com/en-us/buying-advice/pps/" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Canyon</a>, and <a href="https://www.cannondale.com/en-us/bike-size-guide" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Cannondale</a>.</li>
+      </ul>
+      <p class="text-sm leading-relaxed" style="color:var(--charcoal)">
+        Additional technical references: <a href="https://www.sheldonbrown.com/frame-sizing.html" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Sheldon Brown Frame Sizing</a> and <a href="https://www.parktool.com/" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Park Tool Repair &amp; Fit Documentation</a>.
+      </p>
+    </section>
+
+    <section class="p-6 border-l-4 studio-stage space-y-2.5" style="border-left-color:var(--crimson)">
+      <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="color:var(--crimson)">WHO SHOULD SKIP ONLINE FORMULAS</span>
+      <h2 class="font-display text-3xl" style="color:var(--ink)">WHEN TO BOOK A PROFESSIONAL BIKE FIT</h2>
+      <p class="text-sm leading-relaxed" style="color:var(--charcoal)">
+        No static formula can replace a dynamic motion-capture bike fit when you have chronic knee or lower-back pain, a leg-length discrepancy exceeding 6 mm, numbness in the hands or saddle area, or are investing in an aero triathlon bike or $4,000+ integrated carbon cockpit.
+      </p>
+    </section>
+
+    <section class="space-y-2 text-sm leading-relaxed" style="color:var(--charcoal)">
+      <h2 class="font-display text-3xl" style="color:var(--ink)">EDITORIAL INDEPENDENCE &amp; CONTACT</h2>
+      <p>
+        {SITE.name} is 100% free to use with zero account signup. We sustain hosting and development through clearly disclosed Amazon Associate links (<a href="/refund/" class="underline font-semibold" style="color:var(--ink)">see full Affiliate Disclosure</a>). As an Amazon Associate I earn from qualifying purchases.
+      </p>
+      <p>
+        Spotted a manufacturer geometry update or want a brand added? Email us at <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--ink)">{SITE.email}</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

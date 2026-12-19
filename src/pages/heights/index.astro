@@ -1,0 +1,154 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateShowcase from '../../components/AffiliateShowcase.astro';
+import { SITE } from '../../config/site';
+import { HEIGHT_PROFILE_PAGES } from '../../data/heights-data';
+import { calculateBikeFit } from '../../data/bike-geometry';
+
+const heightFaqs = [
+  {
+    q: 'Can two cyclists of the exact same height ride different bike frame sizes?',
+    a: 'Yes. A 5\'10" (178 cm) rider with a 79 cm barefoot inseam typically fits a 54 cm frame cleanly, while a 5\'10" rider with an 86 cm inseam needs a 56 cm frame for sufficient head-tube Stack.',
+  },
+  {
+    q: 'What is the most common height where riders fall between sizes?',
+    a: '5\'10" (178 cm) sits right on the 54/56 cm road split and the M/L mountain bike boundary. Use barefoot inseam (82.5 cm tie-breaker) to choose cleanly.',
+  },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: heightFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'By Height', item: `${SITE.url}/heights/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Bike Size by Height Chart (5'4&quot; to 6'2&quot;)"
+  description="Look up exact road, gravel, MTB, and hybrid bike frame sizes by rider height from 5'4&quot; (163 cm) to 6'2&quot; (188 cm), including LeMond saddle height."
+  pageType="hub"
+  jsonLd={[faqLd, breadcrumbLd]}
+>
+  <section class="mx-auto max-w-[1440px] px-4 sm:px-8 py-10 sm:py-14 space-y-10">
+    <div class="space-y-3 border-b pb-6" style="border-color:var(--border)">
+      <span class="px-2.5 py-0.5 font-mono-tech text-[11px] font-bold uppercase tracking-wider inline-block" style="background:var(--volt);color:var(--volt-ink)">
+        HEIGHT-TO-FRAME MATRIX
+      </span>
+      <h1 class="font-display text-5xl sm:text-7xl" style="color:var(--ink)">BIKE FRAME SIZE BY RIDER HEIGHT</h1>
+      <p class="text-sm sm:text-base max-w-2xl leading-relaxed" style="color:var(--charcoal)">
+        Select your height below for a complete breakdown of Road, Gravel, MTB, and Hybrid frame sizes, LeMond saddle height, short-vs-long inseam adjustments, and brand-specific matches across Trek, Specialized, Giant, Canyon, and Cannondale.
+      </p>
+    </div>
+
+    <!-- Master Height Summary Table -->
+    <div class="space-y-3">
+      <h2 class="font-display text-3xl sm:text-4xl" style="color:var(--ink)">QUICK HEIGHT-TO-FRAME MASTER TABLE</h2>
+      <div class="overflow-x-auto border" style="border-color:var(--border)">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr style="background:var(--ink);color:var(--bg)">
+              <th class="p-3.5 font-semibold">Height</th>
+              <th class="p-3.5 font-semibold">Avg Inseam</th>
+              <th class="p-3.5 font-semibold">Road Size</th>
+              <th class="p-3.5 font-semibold">MTB Size</th>
+              <th class="p-3.5 font-semibold">LeMond Saddle</th>
+              <th class="p-3.5 font-semibold">Cranks</th>
+              <th class="p-3.5 font-semibold">Profile</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--border-soft)">
+            {HEIGHT_PROFILE_PAGES.map((h) => {
+              const r = calculateBikeFit({ discipline: 'road', heightCm: h.heightCm, inseamCm: h.typicalInseamCm, posture: 'balanced', brand: 'trek' });
+              const m = calculateBikeFit({ discipline: 'mtb', heightCm: h.heightCm, inseamCm: h.typicalInseamCm, posture: 'balanced', brand: 'trek' });
+              return (
+                <tr>
+                  <td class="p-3.5 font-bold">{h.heightFtIn} ({h.heightCm} cm)</td>
+                  <td class="p-3.5 font-mono-tech">{h.typicalInseamCm} cm</td>
+                  <td class="p-3.5 font-mono-tech font-bold">{r.frameSizeCm} cm ({r.letterSize})</td>
+                  <td class="p-3.5 font-mono-tech">{m.frameSizeIn}" ({m.letterSize})</td>
+                  <td class="p-3.5 font-mono-tech">{r.lemondSaddleCm} cm</td>
+                  <td class="p-3.5 font-mono-tech">{h.crankLengthMm} mm</td>
+                  <td class="p-3.5"><a href={`/heights/${h.slug}/`} class="underline font-bold">View →</a></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {HEIGHT_PROFILE_PAGES.map((h) => {
+        const road = calculateBikeFit({ discipline: 'road', heightCm: h.heightCm, inseamCm: h.typicalInseamCm, posture: 'balanced', brand: 'trek' });
+        const mtb = calculateBikeFit({ discipline: 'mtb', heightCm: h.heightCm, inseamCm: h.typicalInseamCm, posture: 'balanced', brand: 'trek' });
+        return (
+          <article class="p-6 border flex flex-col justify-between gap-5 studio-stage" style="border-color:var(--border-soft)">
+            <div class="space-y-3">
+              <div class="flex items-baseline justify-between">
+                <h2 class="font-display text-4xl" style="color:var(--ink)">{h.heightFtIn} ({h.heightCm} CM)</h2>
+                <span class="font-mono-tech text-xs" style="color:var(--muted)">Inseam ~{h.typicalInseamCm} cm</span>
+              </div>
+              <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--charcoal)">{h.quickAnswer}</p>
+              <div class="grid grid-cols-2 gap-2 pt-1 font-mono-tech text-xs">
+                <div class="p-2.5 border" style="background:var(--surface);border-color:var(--border-soft)">
+                  <div class="text-[10px]" style="color:var(--muted)">ROAD BASELINE</div>
+                  <div class="font-bold">{road.frameSizeCm} cm ({road.letterSize})</div>
+                </div>
+                <div class="p-2.5 border" style="background:var(--surface);border-color:var(--border-soft)">
+                  <div class="text-[10px]" style="color:var(--muted)">MTB BASELINE</div>
+                  <div class="font-bold">{mtb.frameSizeIn}" ({mtb.letterSize})</div>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-3 border-t" style="border-color:var(--border-soft)">
+              <a href={`/heights/${h.slug}/`} class="ui-btn-primary inline-flex items-center justify-center h-10 px-5 text-xs">
+                Full {h.heightFtIn} Fit Chart →
+              </a>
+              <a href={`/calculator/?type=road&height=${h.heightCm}&inseam=${h.typicalInseamCm}`} class="ui-btn-secondary inline-flex items-center justify-center h-10 px-4 text-xs">
+                Open Workbench
+              </a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <div class="p-5 border studio-stage space-y-2">
+      <h2 class="font-display text-2xl" style="color:var(--ink)">HOW TO ADJUST HEIGHT CHARTS FOR YOUR INSEAM</h2>
+      <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm" style="color:var(--charcoal)">
+        <li>Divide barefoot inseam by height: <code>0.455</code> is average; above <code>0.475</code> leans one size larger for taller Stack; below <code>0.435</code> leans one size smaller for standover clearance.</li>
+        <li>Match crank length to inseam: <code>165 mm</code> (&lt;74 cm), <code>170 mm</code> (74–80 cm), <code>172.5 mm</code> (81–86 cm), and <code>175 mm</code> (&gt;86 cm).</li>
+      </ul>
+    </div>
+
+    <div class="border-t pt-6 space-y-3" style="border-color:var(--border-soft)">
+      <h2 class="font-display text-3xl" style="color:var(--ink)">HEIGHT SIZING FAQ</h2>
+      <div class="border-t" style="border-color:var(--border)">
+        {heightFaqs.map((f) => (
+          <details class="disclosure-row py-4 group">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none text-sm font-semibold" style="color:var(--ink)">
+              <span>{f.q}</span>
+              <span class="font-mono-tech text-lg transition group-open:rotate-45">+</span>
+            </summary>
+            <p class="mt-2 text-sm leading-relaxed max-w-3xl" style="color:var(--muted)">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+
+    <AffiliateShowcase sourceTag="heights_hub_gear" />
+  </section>
+</BaseLayout>

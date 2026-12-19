@@ -1,0 +1,128 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateShowcase from '../../components/AffiliateShowcase.astro';
+import { SITE } from '../../config/site';
+import { FIT_GUIDE_PAGES } from '../../data/guides-data';
+
+const guideHubFaqs = [
+  {
+    q: 'Which sizing measurement should I take first?',
+    a: 'Start with barefoot Public Bone Height (inseam) using a hardcover book pressed firmly upward against a wall. That single number unlocks frame size (0.665×), LeMond saddle height (0.883×), and standover clearance.',
+  },
+  {
+    q: 'Why do modern bike fitters prioritize Stack and Reach over seat tube cm?',
+    a: 'Sloping top tubes make printed seat-tube labels inconsistent across brands. Stack and Reach measure vertical and horizontal distance from the bottom bracket to the head tube top in millimeters.',
+  },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: guideHubFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE.url}/guides/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Bike Sizing & Geometry Fit Guides (2026)"
+  description="Step-by-step cycling fit protocols: barefoot inseam measurement, LeMond 0.883× saddle height, Stack & Reach explained, and between-two-sizes matrix."
+  pageType="hub"
+  jsonLd={[faqLd, breadcrumbLd]}
+>
+  <section class="mx-auto max-w-[1440px] px-4 sm:px-8 py-10 sm:py-14 space-y-10">
+    <div class="space-y-3 border-b pb-6" style="border-color:var(--border)">
+      <span class="px-2.5 py-0.5 font-mono-tech text-[11px] font-bold uppercase tracking-wider inline-block" style="background:var(--volt);color:var(--volt-ink)">
+        BIOMECHANICS &amp; PROTOCOLS
+      </span>
+      <h1 class="font-display text-5xl sm:text-7xl" style="color:var(--ink)">BIKE SIZING &amp; GEOMETRY GUIDES</h1>
+      <p class="text-sm sm:text-base max-w-2xl leading-relaxed" style="color:var(--charcoal)">
+        Zero fluff — exact tape-measure protocols, worked millimeter examples, and transparent biomechanical formulas you can apply in five minutes at home.
+      </p>
+    </div>
+
+    <!-- Formula Cheat-Sheet Table -->
+    <div class="space-y-3">
+      <h2 class="font-display text-3xl sm:text-4xl" style="color:var(--ink)">CORE BIKE FIT EQUATIONS AT A GLANCE</h2>
+      <div class="overflow-x-auto border" style="border-color:var(--border)">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr style="background:var(--ink);color:var(--bg)">
+              <th class="p-3.5 font-semibold">Metric</th>
+              <th class="p-3.5 font-semibold">Equation</th>
+              <th class="p-3.5 font-semibold">Example (82 cm Inseam)</th>
+              <th class="p-3.5 font-semibold">Tolerance</th>
+              <th class="p-3.5 font-semibold">Deep Guide</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--border-soft)">
+            <tr><td class="p-3.5 font-semibold">Road Frame Size</td><td class="p-3.5 font-mono-tech">Inseam × 0.665</td><td class="p-3.5 font-mono-tech font-bold">54.5 cm (54–56)</td><td class="p-3.5 font-mono-tech">±1.0 cm</td><td class="p-3.5"><a href="/types/road-bike/" class="underline font-bold">Road Chart →</a></td></tr>
+            <tr><td class="p-3.5 font-semibold">LeMond Saddle Height</td><td class="p-3.5 font-mono-tech">Inseam × 0.883</td><td class="p-3.5 font-mono-tech font-bold">72.4 cm (BB to top)</td><td class="p-3.5 font-mono-tech">±3 mm</td><td class="p-3.5"><a href="/guides/lemond-saddle-height-formula/" class="underline font-bold">LeMond Guide →</a></td></tr>
+            <tr><td class="p-3.5 font-semibold">Hamley Saddle Check</td><td class="p-3.5 font-mono-tech">(Inseam × 1.09) − Crank</td><td class="p-3.5 font-mono-tech font-bold">72.1 cm (172.5 mm)</td><td class="p-3.5 font-mono-tech">±4 mm</td><td class="p-3.5"><a href="/guides/lemond-saddle-height-formula/" class="underline font-bold">Compare →</a></td></tr>
+            <tr><td class="p-3.5 font-semibold">Stack-to-Reach Ratio</td><td class="p-3.5 font-mono-tech">Stack (mm) ÷ Reach (mm)</td><td class="p-3.5 font-mono-tech font-bold">1.45 Race / 1.54 Endur.</td><td class="p-3.5 font-mono-tech">±0.03</td><td class="p-3.5"><a href="/guides/stack-and-reach-explained/" class="underline font-bold">S/R Guide →</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {FIT_GUIDE_PAGES.map((g) => (
+        <article class="p-6 border flex flex-col justify-between gap-5 studio-stage" style="border-color:var(--border-soft)">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="color:var(--muted)">{g.kicker}</span>
+              <span class="font-mono-tech text-[11px]" style="color:var(--muted)">{g.readTime}</span>
+            </div>
+            <h2 class="font-display text-3xl" style="color:var(--ink)">{g.h1}</h2>
+            <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--charcoal)">{g.quickAnswer}</p>
+          </div>
+          <div class="flex flex-wrap gap-2.5 pt-3 border-t" style="border-color:var(--border-soft)">
+            <a href={`/guides/${g.slug}/`} class="ui-btn-primary inline-flex items-center justify-center h-10 px-5 text-xs">
+              Read Guide →
+            </a>
+            <a href={g.calcDeepLink} class="ui-btn-secondary inline-flex items-center justify-center h-10 px-4 text-xs">
+              Open Calculator
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="p-5 border studio-stage space-y-2">
+      <h2 class="font-display text-2xl" style="color:var(--ink)">HOME BIKE FIT PREPARATION CHECKLIST</h2>
+      <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm" style="color:var(--charcoal)">
+        <li>Hardcover book (2–3 cm spine) + metric tape measure for <code>0.5 cm</code> inseam accuracy.</li>
+        <li>4–6 Nm bike torque wrench before adjusting carbon seatposts or handlebar stems.</li>
+        <li>Verify <a href="https://www.sheldonbrown.com/frame-sizing.html" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Sheldon Brown</a> and <a href="https://www.parktool.com/" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Park Tool</a> torque specs on every clamp bolt.</li>
+      </ul>
+    </div>
+
+    <div class="border-t pt-6 space-y-3" style="border-color:var(--border-soft)">
+      <h2 class="font-display text-3xl" style="color:var(--ink)">FIT GUIDES FAQ</h2>
+      <div class="border-t" style="border-color:var(--border)">
+        {guideHubFaqs.map((f) => (
+          <details class="disclosure-row py-4 group">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none text-sm font-semibold" style="color:var(--ink)">
+              <span>{f.q}</span>
+              <span class="font-mono-tech text-lg transition group-open:rotate-45">+</span>
+            </summary>
+            <p class="mt-2 text-sm leading-relaxed max-w-3xl" style="color:var(--muted)">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+
+    <AffiliateShowcase sourceTag="guides_hub_gear" />
+  </section>
+</BaseLayout>

@@ -1,0 +1,130 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateShowcase from '../../components/AffiliateShowcase.astro';
+import { SITE } from '../../config/site';
+import { BIKE_TYPE_PAGES } from '../../data/types-data';
+
+const hubFaqs = [
+  {
+    q: 'Why is my mountain bike frame size smaller in cm than my road bike?',
+    a: 'Mountain bikes use heavily sloping top tubes to create 5.5–10.5 cm of standover clearance and room for 125–200 mm dropper posts. A rider on a 56 cm road frame typically rides an 18"–18.5" (46 cm) MTB frame.',
+  },
+  {
+    q: 'Can I use a road bike size chart for a gravel bike?',
+    a: 'Only as a rough baseline. Gravel frames pair a 15–25 mm taller Stack with 42–50 mm tires that raise standover height by ~1.5 cm, and progressive gravel frames use shorter 70–90 mm stems.',
+  },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: hubFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Bike Types', item: `${SITE.url}/types/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Bike Frame Size Charts by Type (Road, MTB, Gravel)"
+  description="Compare bike frame sizing formulas, Stack & Reach ratios, and standover charts for Road, Mountain (MTB), Gravel, Hybrid, and Women's bikes."
+  pageType="hub"
+  jsonLd={[faqLd, breadcrumbLd]}
+>
+  <section class="mx-auto max-w-[1440px] px-4 sm:px-8 py-10 sm:py-14 space-y-10">
+    <div class="space-y-3 border-b pb-6" style="border-color:var(--border)">
+      <span class="px-2.5 py-0.5 font-mono-tech text-[11px] font-bold uppercase tracking-wider inline-block" style="background:var(--volt);color:var(--volt-ink)">
+        5 DISCIPLINE CHARTS
+      </span>
+      <h1 class="font-display text-5xl sm:text-7xl" style="color:var(--ink)">BIKE FRAME SIZE BY DISCIPLINE</h1>
+      <p class="text-sm sm:text-base max-w-2xl leading-relaxed" style="color:var(--charcoal)">
+        A 5'10" rider rides a 54–56 cm road frame, an 18"–18.5" mountain bike, and a 55 cm gravel bike — because each discipline uses different seat-tube slopes, wheel sizes, and Stack-to-Reach ratios. Pick your bike category below for exact charts and direct calculator presets.
+      </p>
+    </div>
+
+    <!-- Side-by-Side Discipline Formula Comparison Table -->
+    <div class="space-y-3">
+      <h2 class="font-display text-3xl sm:text-4xl" style="color:var(--ink)">DISCIPLINE GEOMETRY COMPARISON (178 CM / 82 CM INSEAM EXAMPLE)</h2>
+      <div class="overflow-x-auto border" style="border-color:var(--border)">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr style="background:var(--ink);color:var(--bg)">
+              <th class="p-3.5 font-semibold">Discipline</th>
+              <th class="p-3.5 font-semibold">Formula Multiplier</th>
+              <th class="p-3.5 font-semibold">5'10" Frame Size</th>
+              <th class="p-3.5 font-semibold">Standover Target</th>
+              <th class="p-3.5 font-semibold">Target S/R</th>
+              <th class="p-3.5 font-semibold">Quick Link</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--border-soft)">
+            <tr><td class="p-3.5 font-semibold">Road Bike</td><td class="p-3.5 font-mono-tech">0.665 × inseam</td><td class="p-3.5 font-mono-tech font-bold">54.5 – 56 cm</td><td class="p-3.5 font-mono-tech">2.5 – 5.0 cm</td><td class="p-3.5 font-mono-tech">1.41 – 1.55</td><td class="p-3.5"><a href="/types/road-bike/" class="underline font-bold">Chart →</a></td></tr>
+            <tr><td class="p-3.5 font-semibold">Gravel Bike</td><td class="p-3.5 font-mono-tech">0.652 × inseam</td><td class="p-3.5 font-mono-tech font-bold">53.5 – 55 cm</td><td class="p-3.5 font-mono-tech">3.5 – 6.5 cm</td><td class="p-3.5 font-mono-tech">1.48 – 1.60</td><td class="p-3.5"><a href="/types/gravel-bike/" class="underline font-bold">Chart →</a></td></tr>
+            <tr><td class="p-3.5 font-semibold">Mountain (MTB)</td><td class="p-3.5 font-mono-tech">0.575 × inseam</td><td class="p-3.5 font-mono-tech font-bold">18" – 18.5" (M/L)</td><td class="p-3.5 font-mono-tech">5.5 – 10.5 cm</td><td class="p-3.5 font-mono-tech">1.38 – 1.50</td><td class="p-3.5"><a href="/types/mountain-bike/" class="underline font-bold">Chart →</a></td></tr>
+            <tr><td class="p-3.5 font-semibold">Hybrid / City</td><td class="p-3.5 font-mono-tech">0.625 × inseam</td><td class="p-3.5 font-mono-tech font-bold">19" – 20" (M/L)</td><td class="p-3.5 font-mono-tech">4.0 – 7.5 cm</td><td class="p-3.5 font-mono-tech">1.58 – 1.68</td><td class="p-3.5"><a href="/types/hybrid-city-bike/" class="underline font-bold">Chart →</a></td></tr>
+            <tr><td class="p-3.5 font-semibold">Women's Sizing</td><td class="p-3.5 font-mono-tech">0.665 / 0.575</td><td class="p-3.5 font-mono-tech font-bold">Proportional Fit</td><td class="p-3.5 font-mono-tech">2.5 – 6.5 cm</td><td class="p-3.5 font-mono-tech">1.45 – 1.60</td><td class="p-3.5"><a href="/types/womens-bike/" class="underline font-bold">Chart →</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {BIKE_TYPE_PAGES.map((t) => (
+        <article class="p-6 border flex flex-col justify-between gap-5 studio-stage" style="border-color:var(--border-soft)">
+          <div class="space-y-3">
+            <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="color:var(--muted)">{t.kicker}</span>
+            <h2 class="font-display text-3xl" style="color:var(--ink)">{t.h1}</h2>
+            <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--charcoal)">{t.quickAnswer}</p>
+            <div class="p-3 border font-mono-tech text-[11px]" style="background:var(--surface);border-color:var(--border-soft);color:var(--ink)">
+              {t.formulaNote}
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 pt-3 border-t" style="border-color:var(--border-soft)">
+            <a href={`/types/${t.slug}/`} class="ui-btn-primary inline-flex items-center justify-center h-10 px-5 text-xs">
+              Open Size Chart →
+            </a>
+            <a href={`/calculator/?type=${t.discipline}`} class="ui-btn-secondary inline-flex items-center justify-center h-10 px-4 text-xs">
+              Launch Workbench
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="p-5 border studio-stage space-y-2">
+      <h2 class="font-display text-2xl" style="color:var(--ink)">QUICK DISCIPLINE SIZING RULES</h2>
+      <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm" style="color:var(--charcoal)">
+        <li>Always measure barefoot pubic-bone inseam against a wall before converting to cm or inches.</li>
+        <li>Verify LeMond saddle height (<code>0.883 × inseam</code>) so seatpost extension stays safely inside frame minimum-insertion limits.</li>
+        <li>Cross-check <a href="https://www.sheldonbrown.com/frame-sizing.html" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Sheldon Brown</a> and <a href="https://www.parktool.com/" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Park Tool</a> before cutting carbon steerers.</li>
+      </ul>
+    </div>
+
+    <div class="border-t pt-6 space-y-3" style="border-color:var(--border-soft)">
+      <h2 class="font-display text-3xl" style="color:var(--ink)">BIKE TYPE SIZING FAQ</h2>
+      <div class="border-t" style="border-color:var(--border)">
+        {hubFaqs.map((f) => (
+          <details class="disclosure-row py-4 group">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none text-sm font-semibold" style="color:var(--ink)">
+              <span>{f.q}</span>
+              <span class="font-mono-tech text-lg transition group-open:rotate-45">+</span>
+            </summary>
+            <p class="mt-2 text-sm leading-relaxed max-w-3xl" style="color:var(--muted)">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+
+    <AffiliateShowcase sourceTag="types_hub_gear" />
+  </section>
+</BaseLayout>

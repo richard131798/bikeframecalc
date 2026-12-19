@@ -1,0 +1,227 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateShowcase from '../../components/AffiliateShowcase.astro';
+import { SITE } from '../../config/site';
+import { BIKE_TYPE_PAGES, type BikeTypePage } from '../../data/types-data';
+
+export function getStaticPaths() {
+  return BIKE_TYPE_PAGES.map((page) => ({
+    params: { slug: page.slug },
+    props: { page },
+  }));
+}
+
+const { page } = Astro.props as { page: BikeTypePage };
+
+const howToLd = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: page.h1,
+  description: page.metaDescription,
+  step: page.howToSteps.map((s, idx) => ({
+    '@type': 'HowToStep',
+    position: idx + 1,
+    name: s.name,
+    text: s.text,
+  })),
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: page.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Bike Types', item: `${SITE.url}/types/` },
+    { '@type': 'ListItem', position: 3, name: page.title, item: `${SITE.url}/types/${page.slug}/` },
+  ],
+};
+
+const siblingTypes = BIKE_TYPE_PAGES.filter((p) => p.slug !== page.slug);
+---
+
+<BaseLayout
+  title={page.title}
+  description={page.metaDescription}
+  pageType="type_detail"
+  jsonLd={[howToLd, faqLd, breadcrumbLd]}
+>
+  <article class="mx-auto max-w-[1440px] px-4 sm:px-8 py-8 sm:py-12 space-y-10">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="font-mono-tech text-xs flex items-center gap-2" style="color:var(--muted)">
+      <a href="/" class="hover:underline">Home</a>
+      <span>/</span>
+      <a href="/types/" class="hover:underline">Bike Types</a>
+      <span>/</span>
+      <span style="color:var(--ink)">{page.title}</span>
+    </nav>
+
+    <!-- Header & Answer-First Quick Box -->
+    <header class="grid grid-cols-1 lg:grid-cols-12 gap-8 border-b pb-8" style="border-color:var(--border)">
+      <div class="lg:col-span-7 space-y-4">
+        <span class="inline-block px-2.5 py-0.5 font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="background:var(--volt);color:var(--volt-ink)">
+          {page.kicker}
+        </span>
+        <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl leading-[0.9]" style="color:var(--ink)">{page.h1}</h1>
+        <p class="text-sm sm:text-base leading-relaxed" style="color:var(--charcoal)">{page.uniqueIntro}</p>
+        <div class="flex flex-wrap gap-2.5 pt-2">
+          <a href={`/calculator/?type=${page.discipline}&height=178&inseam=82`} class="ui-btn-primary inline-flex items-center justify-center h-12 px-6 text-xs sm:text-sm">
+            Open Live {page.discipline.toUpperCase()} Calculator →
+          </a>
+          <a href="/guides/how-to-measure-bike-inseam/" class="ui-btn-secondary inline-flex items-center justify-center h-12 px-5 text-xs sm:text-sm">
+            How to Measure Inseam
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 p-6 border-l-4 studio-stage flex flex-col justify-between gap-4" style="border-left-color:var(--ink)">
+        <div class="space-y-2">
+          <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="color:var(--ink)">QUICK ANSWER</span>
+          <p class="text-sm font-medium leading-relaxed" style="color:var(--ink)">{page.quickAnswer}</p>
+        </div>
+        <div class="p-3 border font-mono-tech text-[11px] leading-relaxed" style="background:var(--surface);border-color:var(--border-soft);color:var(--muted)">
+          {page.formulaNote}
+        </div>
+      </div>
+    </header>
+
+    <!-- Complete Sizing Chart Table with Parameterized Workbench Links -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <h2 class="font-display text-3xl sm:text-4xl" style="color:var(--ink)">HEIGHT &amp; INSEAM FRAME SIZE CHART</h2>
+        <span class="font-mono-tech text-xs" style="color:var(--muted)">Click any row to load into the SVG Blueprint</span>
+      </div>
+      <div class="overflow-x-auto border" style="border-color:var(--border)">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr style="background:var(--ink);color:var(--bg)">
+              <th class="p-3.5 font-semibold">Height (ft/in)</th>
+              <th class="p-3.5 font-semibold">Height (cm)</th>
+              <th class="p-3.5 font-semibold">Barefoot Inseam</th>
+              <th class="p-3.5 font-semibold">Frame Size</th>
+              <th class="p-3.5 font-semibold">Letter</th>
+              <th class="p-3.5 font-semibold">Target Stack</th>
+              <th class="p-3.5 font-semibold">Target Reach</th>
+              <th class="p-3.5 font-semibold">Blueprint</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--border-soft)">
+            {page.chartRows.map((row) => (
+              <tr class="hover:opacity-90">
+                <td class="p-3.5 font-semibold">{row.heightFt}</td>
+                <td class="p-3.5 font-mono-tech">{row.heightCm}</td>
+                <td class="p-3.5 font-mono-tech">{row.inseamCm}</td>
+                <td class="p-3.5 font-mono-tech font-bold">{row.frameSize}</td>
+                <td class="p-3.5 font-mono-tech">{row.letter}</td>
+                <td class="p-3.5 font-mono-tech">{row.stackMm} mm</td>
+                <td class="p-3.5 font-mono-tech">{row.reachMm} mm</td>
+                <td class="p-3.5">
+                  <a
+                    href={`/calculator/?type=${page.discipline}&height=${row.calcHeightCm}&inseam=${row.calcInseamCm}`}
+                    class="font-mono-tech text-xs font-bold underline"
+                    style="color:var(--ink)"
+                  >
+                    Load →
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Geometry Spec Breakdown -->
+    <section class="space-y-4">
+      <h2 class="font-display text-3xl sm:text-4xl" style="color:var(--ink)">KEY GEOMETRY NUMBERS TO VERIFY</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {page.geometryBreakdown.map((g) => (
+          <div class="p-5 border studio-stage space-y-2" style="border-color:var(--border-soft)">
+            <div class="font-mono-tech text-[11px] uppercase tracking-wider" style="color:var(--muted)">{g.label}</div>
+            <div class="font-display text-3xl" style="color:var(--ink)">{g.spec}</div>
+            <p class="text-xs leading-relaxed" style="color:var(--charcoal)">{g.detail}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Step-by-Step Sizing Protocol + Common Mistakes + Who Should Skip -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 border-t pt-8" style="border-color:var(--border-soft)">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="space-y-3">
+          <h2 class="font-display text-3xl sm:text-4xl" style="color:var(--ink)">STEP-BY-STEP SIZING PROTOCOL</h2>
+          <ol class="space-y-3">
+            {page.howToSteps.map((step, i) => (
+              <li class="p-4 border flex gap-4" style="border-color:var(--border-soft)">
+                <span class="font-display text-2xl shrink-0" style="color:var(--ink)">0{i + 1}</span>
+                <div class="space-y-1">
+                  <h3 class="text-sm font-bold" style="color:var(--ink)">{step.name}</h3>
+                  <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--charcoal)">{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="font-display text-2xl" style="color:var(--ink)">COMMON SIZING MISTAKES TO AVOID</h3>
+          <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm" style="color:var(--charcoal)">
+            {page.commonMistakes.map((m) => <li>{m}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-5">
+        <div class="p-6 border-l-4 studio-stage space-y-3" style="border-left-color:var(--crimson)">
+          <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style="color:var(--crimson)">WHO SHOULD SKIP / PRO BIKE FIT</span>
+          <h3 class="font-display text-3xl" style="color:var(--ink)">WHEN TO GET A PRO BIKE FIT</h3>
+          <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--charcoal)">{page.whoShouldSkip}</p>
+        </div>
+
+        <div class="p-5 border space-y-2 text-xs leading-relaxed" style="border-color:var(--border-soft);color:var(--muted)">
+          <div class="font-mono-tech font-bold uppercase" style="color:var(--ink)">Authoritative Fit References</div>
+          <p>
+            Geometry formulas cross-checked with <a href="https://www.sheldonbrown.com/frame-sizing.html" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Sheldon Brown Frame Sizing</a> and <a href="https://www.parktool.com/" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--ink)">Park Tool Maintenance &amp; Fit</a> standards.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQs -->
+    <section class="border-t pt-8 space-y-4" style="border-color:var(--border-soft)">
+      <h2 class="font-display text-3xl sm:text-4xl" style="color:var(--ink)">FREQUENTLY ASKED QUESTIONS</h2>
+      <div class="border-t" style="border-color:var(--border)">
+        {page.faqs.map((f) => (
+          <details class="disclosure-row py-4 group">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none text-sm sm:text-base font-semibold" style="color:var(--ink)">
+              <span>{f.q}</span>
+              <span class="font-mono-tech text-lg transition group-open:rotate-45">+</span>
+            </summary>
+            <p class="mt-2.5 text-sm leading-relaxed max-w-3xl" style="color:var(--muted)">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <!-- Related Disciplines -->
+    <section class="border-t pt-8 space-y-4" style="border-color:var(--border-soft)">
+      <h2 class="font-display text-2xl" style="color:var(--ink)">OTHER BIKE TYPE CHARTS</h2>
+      <div class="flex flex-wrap gap-2">
+        {siblingTypes.map((s) => (
+          <a href={`/types/${s.slug}/`} class="filter-chip px-4 py-2 text-xs">{s.title} →</a>
+        ))}
+      </div>
+    </section>
+
+    <AffiliateShowcase sourceTag={`type_${page.slug}`} />
+  </article>
+</BaseLayout>
